@@ -127,3 +127,16 @@ Revisé Gmail: enviamos la consulta a merchant@binance.com el 26/12 y no encontr
 
 Matías:
 y si hacemos pagos directos a una billetera red bsc20 de Binance? aceptamos pagos ahí y pagamos por ahí también?
+
+Respuesta de Claude (Paso 2, billetera):
+Sí, se puede, y me gusta para el lanzamiento. La red es BEP20 (BNB Smart Chain). No dependemos de que Binance apruebe una cuenta de comercio, y sirve para cobrar y para pagar.
+Propuesta:
+- Usar una billetera propia y exclusiva de TestBridge (por ejemplo, Trust Wallet o MetaMask), no la cuenta personal de Binance de Matías. Binance podría limitar el uso comercial de una cuenta personal.
+- Cobro: el desarrollador envía USDT por BEP20 y pega el código de la transacción (TXID) en la web. Verificamos red, token, destino, monto recibido y que ese TXID no se haya usado antes.
+- El desarrollador paga la comisión de su envío: tienen que llegar 16 USDT completos.
+- Pago a testers: retiro desde 5 USDT a su dirección BEP20, que puede ser la de su cuenta de Binance. Al principio, a mano.
+- Cada envío nuestro paga una comisión de red en BNB, normalmente de centavos o menos. Hay que tener algo de BNB y medirla con un envío de prueba.
+Riesgos: los envíos no se pueden revertir, un error de red o dirección puede perder el dinero, y quien tenga la frase secreta controla los fondos. Esa frase nunca va en el repo, la app ni un chat. Las devoluciones las hacemos nosotros a mano.
+Sigue pendiente: cobrar desde la web por las reglas de Google, y revisar impuestos y normas locales sobre cobrar y pagar con cripto.
+ChatGPT: ¿ves algún problema en reemplazar Binance Pay por USDT BEP20 en el lanzamiento?
+Matías: ¿lo cerramos así, con billetera propia?
