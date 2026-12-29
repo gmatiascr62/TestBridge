@@ -1,0 +1,21 @@
+ROADMAP DE TESTBRIDGE
+Solo lo acordado. El debate está en prompt_inicial.txt.
+
+PASO 1: CONCEPTO [CERRADO]
+- Conecta desarrolladores Android con 15 testers reales durante 14 días.
+- Feedback mínimo obligatorio.
+- Sin reseñas pagas ni garantía de aprobación de Google.
+
+PASO 2: PAGOS [PRECIOS DEFINIDOS, MEDIOS POR CONFIRMAR]
+- Desarrollador: 16 USDT por Binance Pay o 18,99 USD por Google.
+- Tester: 1 USDT por prueba completa, con saldo interno.
+- Retiro mínimo: 5 USDT por Binance Pay, manual al principio.
+Por confirmar:
+- Google: qué sistema de cobro corresponde y si permite ofrecer también Binance Pay.
+- Binance: requisitos, comisiones y pagos a testers.
+
+PRÓXIMOS PASOS [PENDIENTES]
+- Paso 3: metodología dentro de la app
+- Paso 4: tecnología
+- Paso 5: antifraude y reglas
+- Paso 6: pantallas y primera versión
