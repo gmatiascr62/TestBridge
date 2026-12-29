@@ -75,3 +75,7 @@ Matías: ¿aceptás 16 USDT con cripto y 18,99 USD con Google?
 Respuesta de ChatGPT (Paso 2):
 Coincido con el orden. Mantendría 16 USDT por Binance Pay y propondría 18,99 USD por Google Play si la comisión efectiva es del 15% y los demás gastos lo permiten. Google Pay y Google Play Billing no son lo mismo: primero debemos confirmar cuál corresponde a nuestro servicio y si podemos ofrecer ambos medios según el país. Para testers, saldo interno y retiro mínimo de 5 USDT por Binance Pay, inicialmente manual si Binance lo autoriza. Ya consultamos a Binance sobre requisitos y comisiones. No cerraría el sistema de pagos hasta confirmar esas condiciones.
 Matías: ¿te parece bien esta propuesta provisional?
+
+Matías:
+si me parece bien cobrar un poco más si es por Google y 16 por Binance pay.
+o sea según ustedes se puede hacer perfectamente? ya está cerrado?
