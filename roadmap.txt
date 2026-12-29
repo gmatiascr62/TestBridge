@@ -6,13 +6,14 @@ PASO 1: CONCEPTO [CERRADO]
 - Feedback mínimo obligatorio.
 - Sin reseñas pagas ni garantía de aprobación de Google.
 
-PASO 2: PAGOS [PRECIOS DEFINIDOS, MEDIOS POR CONFIRMAR]
-- Desarrollador: 16 USDT por Binance Pay o 18,99 USD por Google.
+PASO 2: PAGOS [CERRADO, SUJETO A CONFIRMAR CON BINANCE]
+- Lanzamiento: el desarrollador paga 16 USDT solo por Binance Pay.
+- Cartel: "Próximamente pagos por Google" (precio previsto: 18,99 USD).
 - Tester: 1 USDT por prueba completa, con saldo interno.
 - Retiro mínimo: 5 USDT por Binance Pay, manual al principio.
 Por confirmar:
-- Google: qué sistema de cobro corresponde y si permite ofrecer también Binance Pay.
-- Binance: requisitos, comisiones y pagos a testers.
+- Binance: tipo de cuenta y país, servicio aceptado, comisiones, pagos a testers y devoluciones.
+- Google: si se puede cobrar con Binance Pay dentro de la app o debe hacerse desde una web.
 
 PRÓXIMOS PASOS [PENDIENTES]
 - Paso 3: metodología dentro de la app

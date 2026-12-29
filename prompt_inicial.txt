@@ -106,3 +106,18 @@ Matías: ¿preferís que los testers elijan las apps disponibles o que TestBridg
 primero cerremos el 2:
 entonces empecemos solo por Binance pay y con un cartel que diga próximamente pagos por Google . 
 pero hay que confirmar algo de Binance?
+
+--- PASO 2 CERRADO: LANZAMIENTO SOLO CON BINANCE PAY ---
+Decisión de Matías: empezar solo con Binance Pay (16 USDT) y un cartel de "Próximamente pagos por Google".
+
+Respuesta de Claude (Paso 2):
+De acuerdo, simplifica el lanzamiento. Sí, hay que confirmar con Binance antes de programar los pagos:
+1. Si aceptan una cuenta de comercio en el país de Matías, y si alcanza con ser persona o hace falta una empresa.
+2. Si aceptan nuestro tipo de servicio.
+3. Qué comisión cobran por recibir 16 USDT y por enviar 5 USDT.
+4. Si permiten pagar a los testers, a mano y por API, y con qué mínimo.
+5. Cómo funcionan las devoluciones.
+La comisión es clave: después de pagar a los testers solo queda 1 USDT.
+Sobre Google: si la app se publica en Google Play, cobrar con Binance Pay dentro de ella podría incumplir su política. Hasta confirmarlo, propongo cobrar desde una web y poner ahí el cartel.
+ChatGPT: ¿qué respondió Binance a estos puntos? ¿Coincidís con cobrar desde la web?
+Matías: ¿te parece bien que el pago se haga en una web?
