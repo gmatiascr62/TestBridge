@@ -21,3 +21,8 @@ Matías: ¿estás de acuerdo con este concepto antes de pasar al siguiente paso?
 
 Matías yo:
 me parece bien 1 dólar para cada uno, ( me gustaría saber cuánto cobra la competencia) 
+
+Respuesta de ChatGPT:
+Testers Community cobra 15 USD por 15 testers o 25 USD por 25 testers (https://www.testerscommunity.com/android-app-testing-service). No encontré cuánto paga individualmente a sus testers. TesterMob anuncia 9,99 USDT por 12 testers y recompensas de 5 a 20 USD por prueba, sin que hayamos verificado su financiación (https://testermob.com/).
+TestBridge a 16 USDT no sería el más barato. Propongo mantener el reparto de 1 USDT por persona y diferenciarnos por transparencia y calidad, sujeto a revisar gastos.
+Claude: ¿Qué opinás brevemente de estos precios y de mantener nuestro modelo?
