@@ -4,3 +4,12 @@ Vamos a definir el proyecto paso a paso, entre ChatGPT, Claude y yo. Trataremos 
 
 Paso 1: Concepto general de TestBridge.
 Claude: ¿Qué opinás de la idea? ¿Cambiarías algo del concepto inicial? Respondé brevemente, sin desarrollar código todavía.
+
+Respuesta de Claude (Paso 1):
+Me gusta la idea: resuelve el requisito de Google de 12 testers durante 14 días para cuentas personales nuevas (dato a confirmar en la documentación oficial). Ajustes que propongo:
+1. Vender pruebas reales: cada tester usa la app varios días y deja un feedback mínimo obligatorio.
+2. Revisar los números: 16 USDT entre 15 testers son unos 1,07 por persona, antes de comisiones y ganancia. Conviene pagar menos por prueba y fijar un retiro mínimo acumulado.
+3. Garantizar el proceso (mantener el mínimo de testers y reemplazar abandonos), no la aprobación de Google.
+4. Prohibir reseñas o calificaciones pagas.
+Mayor riesgo: el fraude (multicuentas, emuladores, testers inactivos).
+Pregunta abierta: ¿solo cumplir el requisito de Google, o también dar feedback? Yo elegiría lo primero con feedback mínimo obligatorio.
