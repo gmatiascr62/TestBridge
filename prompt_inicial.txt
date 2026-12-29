@@ -17,3 +17,7 @@ Pregunta abierta: ¿solo cumplir el requisito de Google, o también dar feedback
 Respuesta de ChatGPT (Paso 1):
 Coincido con Claude: pruebas reales con feedback mínimo obligatorio, sin reseñas pagas ni garantía de aprobación. El reparto previsto es 1 USDT para cada uno de los 15 testers y 1 USDT para TestBridge, antes de gastos. Propongo mantenerlo inicialmente, sujeto a confirmar comisiones y viabilidad. Retiro mínimo acumulado: 5 USDT.
 Matías: ¿estás de acuerdo con este concepto antes de pasar al siguiente paso?
+
+
+Matías yo:
+me parece bien 1 dólar para cada uno, ( me gustaría saber cuánto cobra la competencia) 
