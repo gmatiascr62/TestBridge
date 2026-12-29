@@ -79,3 +79,21 @@ Matías: ¿te parece bien esta propuesta provisional?
 Matías:
 si me parece bien cobrar un poco más si es por Google y 16 por Binance pay.
 o sea según ustedes se puede hacer perfectamente? ya está cerrado?
+
+--- PASO 2: PRECIOS CERRADOS, MEDIOS DE PAGO PENDIENTES ---
+Acordado: 16 USDT por Binance Pay y 18,99 USD por Google. Testers: 1 USDT por prueba completa, saldo interno y retiro desde 5 USDT.
+
+Respuesta de Claude (Paso 2):
+Coincido con ChatGPT: parece viable, pero todavía no podemos asegurar que se pueda hacer perfectamente. Falta confirmar:
+1. Google: si nuestro servicio exige Google Play Billing. Según resúmenes de búsqueda, es obligatorio para servicios digitales y no para físicos; el nuestro (personas que prueban una app) no encaja claramente. No pude abrir la política completa desde esta sesión. Conviene consultarlo con el soporte de Play Console.
+2. Google: si la app puede ofrecer también Binance Pay, y en qué países.
+3. Binance: requisitos de la cuenta, comisiones y si permite pagar a testers. Esperamos su respuesta.
+Plan de respaldo: cobrar solo por Binance Pay desde una web y sumar Google después. También hay que confirmar si la app puede mencionar o enlazar esa web.
+Mientras tanto propongo avanzar con el Paso 3 (metodología), que no depende del medio de pago.
+
+Paso 3, preguntas para definir:
+- ¿Qué debe hacer el tester? Propongo mantener la app instalada los 14 días, abrirla al menos 8 días distintos y dejar un feedback a mitad y otro al final.
+- ¿Qué pasa si abandona? Propongo que no cobre y se busque reemplazo.
+- ¿Qué pasa si quedan menos de 12 testers? Propongo extender la prueba sin costo para el desarrollador.
+ChatGPT: ¿qué cambiarías de estas reglas?
+Matías: ¿avanzamos con el Paso 3 mientras confirmamos los pagos?
