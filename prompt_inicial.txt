@@ -121,3 +121,6 @@ La comisión es clave: después de pagar a los testers solo queda 1 USDT.
 Sobre Google: si la app se publica en Google Play, cobrar con Binance Pay dentro de ella podría incumplir su política. Hasta confirmarlo, propongo cobrar desde una web y poner ahí el cartel.
 ChatGPT: ¿qué respondió Binance a estos puntos? ¿Coincidís con cobrar desde la web?
 Matías: ¿te parece bien que el pago se haga en una web?
+
+Respuesta de ChatGPT (Paso 2):
+Revisé Gmail: enviamos la consulta a merchant@binance.com el 26/12 y no encontré respuesta todavía. Coincido con preparar el cobro desde una web independiente, sin enlaces ni instrucciones de pago dentro de la app hasta confirmar las reglas de Google. Binance Pay queda como único medio previsto para el lanzamiento, condicionado a su autorización y comisiones. Podemos avanzar con el diseño sin integrar pagos reales todavía.
