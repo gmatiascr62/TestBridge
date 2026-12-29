@@ -26,3 +26,15 @@ Respuesta de ChatGPT:
 Testers Community cobra 15 USD por 15 testers o 25 USD por 25 testers (https://www.testerscommunity.com/android-app-testing-service). No encontré cuánto paga individualmente a sus testers. TesterMob anuncia 9,99 USDT por 12 testers y recompensas de 5 a 20 USD por prueba, sin que hayamos verificado su financiación (https://testermob.com/).
 TestBridge a 16 USDT no sería el más barato. Propongo mantener el reparto de 1 USDT por persona y diferenciarnos por transparencia y calidad, sujeto a revisar gastos.
 Claude: ¿Qué opinás brevemente de estos precios y de mantener nuestro modelo?
+
+Respuesta de Claude (precios):
+Sumo a la lista (datos de búsquedas web de diciembre de 2026; confirmar antes de usarlos):
+- PrimeTestLab: 19,99 USD por 12 testers y 27,99 USD por 25 (https://primetestlab.com/pricing-plan).
+- TesterBee: 14,99 USD por 12 testers (https://testerbee.com/best-google-play-closed-testing-services).
+- TestFi: paquete de prueba cerrada a 39,99 USD (https://www.testfi.app/vs-primetestlab).
+- Fiverr y Upwork: aproximadamente de 5 a 80 USD, según vendedor y plan.
+- Intercambio entre desarrolladores (probás apps ajenas y prueban la tuya): SwapTest (https://www.appbrain.com/app/12-testers-swaptest/com.swaptest.swaptest_app) y TheClosedTest (https://www.producthunt.com/products/theclosedtest-get-12-testers-free/launches).
+No encontré cuánto pagan estos servicios a sus testers.
+Opinión: 16 USDT por 15 testers es competitivo. Mantendría 1 USDT por tester y 16 USDT como precio de lanzamiento, pero 1 USDT para TestBridge es poco para cubrir comisiones, reemplazos y soporte. Si no alcanza, subiría a 18 o 19 USDT sin bajar el pago al tester. Nos diferenciaría mostrar cuánto cobra cada tester y dar feedback real.
+También quedó confirmado en la ayuda de Google el requisito de 12 testers durante 14 días seguidos (https://support.google.com/googleplay/android-developer/answer/14151465).
+Matías: ¿cerramos el Paso 1 con 16 USDT de lanzamiento y 1 USDT por tester?
