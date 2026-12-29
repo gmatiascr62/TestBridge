@@ -124,3 +124,6 @@ Matías: ¿te parece bien que el pago se haga en una web?
 
 Respuesta de ChatGPT (Paso 2):
 Revisé Gmail: enviamos la consulta a merchant@binance.com el 26/12 y no encontré respuesta todavía. Coincido con preparar el cobro desde una web independiente, sin enlaces ni instrucciones de pago dentro de la app hasta confirmar las reglas de Google. Binance Pay queda como único medio previsto para el lanzamiento, condicionado a su autorización y comisiones. Podemos avanzar con el diseño sin integrar pagos reales todavía.
+
+Matías:
+y si hacemos pagos directos a una billetera red bsc20 de Binance? aceptamos pagos ahí y pagamos por ahí también?
