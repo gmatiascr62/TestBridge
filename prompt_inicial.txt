@@ -38,3 +38,16 @@ No encontré cuánto pagan estos servicios a sus testers.
 Opinión: 16 USDT por 15 testers es competitivo. Mantendría 1 USDT por tester y 16 USDT como precio de lanzamiento, pero 1 USDT para TestBridge es poco para cubrir comisiones, reemplazos y soporte. Si no alcanza, subiría a 18 o 19 USDT sin bajar el pago al tester. Nos diferenciaría mostrar cuánto cobra cada tester y dar feedback real.
 También quedó confirmado en la ayuda de Google el requisito de 12 testers durante 14 días seguidos (https://support.google.com/googleplay/android-developer/answer/14151465).
 Matías: ¿cerramos el Paso 1 con 16 USDT de lanzamiento y 1 USDT por tester?
+
+
+Matías: 
+si cerramos el paso 1 a un dólar o sea 16dolares
+me parece un buen precio.
+
+faltaría definir cómo va a ser la app.
+lenguaje de programación.
+como sería la metodología dentro de la app.
+forma de pago. (me gustaría que el dueño de la app pague con Google y a los tester pagarles con usdt o Binance pay, eso lo tienemos que definir )
+y no se que más cosas.
+
+propongan, así debatimos.
