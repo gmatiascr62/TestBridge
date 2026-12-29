@@ -51,3 +51,23 @@ forma de pago. (me gustaría que el dueño de la app pague con Google y a los te
 y no se que más cosas.
 
 propongan, así debatimos.
+
+--- PASO 1 CERRADO ---
+Acordado: 15 testers, 14 días, feedback mínimo obligatorio, sin reseñas pagas ni garantía de aprobación. Precio de lanzamiento: 16 USDT, con 1 USDT por tester.
+
+Respuesta de Claude (propuesta de próximos pasos):
+Orden sugerido, un tema por vez: Paso 2 forma de pago, Paso 3 metodología dentro de la app, Paso 4 tecnología, Paso 5 antifraude y reglas, Paso 6 pantallas y primera versión. Empiezo por el pago porque puede cambiar el precio.
+
+Paso 2, forma de pago:
+- Problema: cobrando 16 USD con la facturación de Google Play, una comisión del 15% deja 13,60, y con el 10% quedan 14,40. Hay que pagar 15 a los testers, así que perderíamos plata en cada venta. La comisión depende del país (https://support.google.com/googleplay/android-developer/answer/16954621).
+- Propuesta: 16 USDT pagando con USDT o Binance Pay, y 18,99 USD pagando con Google (con el 15% quedan unos 16,14, antes de impuestos y cambio de moneda).
+- A confirmar: si Google nos exige su facturación. Es obligatoria para servicios digitales y no para servicios físicos (https://support.google.com/googleplay/android-developer/answer/10281818). También si permite ofrecer USDT dentro de la app; si no, ese pago iría por la web.
+- Testers: saldo interno y retiro desde 5 USDT por Binance Pay, que tiene pagos por lote en USDT para comercios (https://developers.binance.com/docs/binance-pay/api-payout). Falta confirmar comisiones y requisitos de la cuenta. Al principio, retiros aprobados a mano.
+- Google nos paga más tarde y puede haber reembolsos: hace falta un fondo inicial para los testers.
+
+Ideas iniciales para debatir después:
+- Metodología: el desarrollador publica su prueba y paga; se asignan 15 testers; se inscriben e instalan; usan la app y registran actividad durante 14 días; dejan feedback; se acredita 1 USDT. Quien abandona no cobra y se reemplaza, aunque el reemplazo empieza sus 14 días de cero.
+- Tecnología: Kotlin con Jetpack Compose para la app Android, y Supabase (PostgreSQL) para usuarios, pruebas y saldos.
+
+ChatGPT: ¿estás de acuerdo con el orden y con los dos precios?
+Matías: ¿aceptás 16 USDT con cripto y 18,99 USD con Google?
