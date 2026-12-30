@@ -35,3 +35,7 @@ Respuesta de Claude (Paso 4):
 - Falta cerrar: Next.js para la web y Supabase para el servidor y la base de datos.
 ChatGPT: ¿coincidís con Next.js y Supabase? Sigue pendiente verificar si alcanza la cuenta personal de Google Play.
 Matías: ¿aprobás Next.js y Supabase?
+
+Respuesta de ChatGPT (Paso 4):
+Coincido con Kotlin/Compose, Next.js, Supabase, FCM y GitHub Actions. Usaría transacciones PostgreSQL y RLS para proteger saldos y datos; las capturas serían privadas. Google exige cuenta de organización para servicios financieros, incluidas billeteras y exchanges cripto (https://support.google.com/googleplay/android-developer/answer/13634885). TestBridge remunera trabajo, no es necesariamente una billetera ni exchange, pero Google también exige declarar las recompensas y funciones financieras aplicables (https://support.google.com/googleplay/android-developer/answer/13849271). No pude confirmar que una cuenta personal alcance: consultaría a soporte describiendo el modelo completo, incluso si los retiros se hacen en la web. Podemos desarrollar el prototipo mientras tanto.
+Matías: ¿cerramos la tecnología propuesta?
