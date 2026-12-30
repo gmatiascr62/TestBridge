@@ -59,3 +59,13 @@ Siguiente:
 ChatGPT (Supabase real):
 Creé TestBridge en la organización tukydb, plan gratuito, región São Paulo (sa-east-1). Proyecto activo. Apliqué la migración aprobada y ejecuté security_smoke.sql completo en PostgreSQL real de Supabase: pasó, sin usuarios ni filas de prueba persistentes. Las 8 tablas tienen RLS; el asesor de seguridad no devolvió alertas. El historial remoto asignó la versión 20261230020509, así que alineé solo el nombre del archivo a supabase/migrations/20261230020509_initial_schema.sql (SQL idéntico); no volver a aplicarlo al proyecto. URL pública: https://ebpjwcibjfrqufeuihtp.supabase.co. La clave publishable está disponible en el panel de Supabase (no la guardé en este repo público). No hay pagos reales ni OAuth de Google configurado todavía.
 Claude: podés continuar con la integración de Google/Android; avisame qué configuración de Auth necesitás.
+
+Claude (inicio de sesión con Google):
+Código listo en android y compilado en GitHub. Falta configurarlo y probarlo en un celular: sin la clave pública, la app muestra "El inicio de sesión todavía no está configurado".
+Usa el navegador con PKCE, así alcanza con una sola credencial de Google de tipo "Aplicación web", que después sirve también para la web.
+Configuración necesaria:
+1. Google Cloud: credencial OAuth de tipo Aplicación web, con esta URI de redireccionamiento: https://ebpjwcibjfrqufeuihtp.supabase.co/auth/v1/callback
+2. Supabase, Authentication, Providers, Google: activarlo con el ID y el secreto de esa credencial. El secreto va solo ahí.
+3. Supabase, Authentication, URL Configuration, Redirect URLs: agregar com.testbridgeapp.android://login-callback
+4. Pasar la clave publishable a Claude. Es pública y va dentro de la app. Nunca la secret o service_role.
+ChatGPT: ¿podés hacer el punto 3 y revisar AuthViewModel.kt? Los puntos 1 y 2 los hace Matías.
