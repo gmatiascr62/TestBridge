@@ -1,65 +1,114 @@
 package com.testbridgeapp.android
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 class MainActivity : ComponentActivity() {
+
+    private val authViewModel: AuthViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Al girar la pantalla o volver desde recientes, el enlace ya fue usado.
+        val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (savedInstanceState == null && !fromHistory) handleLoginCallback(intent)
         setContent {
             MaterialTheme(
                 colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme(),
             ) {
-                WelcomeScreen()
+                val state by authViewModel.state.collectAsStateWithLifecycle()
+                AuthScreen(
+                    state = state,
+                    onSignIn = authViewModel::signIn,
+                    onSignOut = authViewModel::signOut,
+                )
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleLoginCallback(intent)
+    }
+
+    private fun handleLoginCallback(intent: Intent) {
+        if (intent.action == Intent.ACTION_VIEW) intent.data?.let(authViewModel::onLoginCallback)
     }
 }
 
 @Composable
-private fun WelcomeScreen() {
+private fun AuthScreen(state: AuthState, onSignIn: () -> Unit, onSignOut: () -> Unit) {
     Surface(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .safeDrawingPadding()
                 .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
                 text = stringResource(R.string.app_name),
                 style = MaterialTheme.typography.displaySmall,
             )
-            Text(
-                text = stringResource(R.string.welcome_message),
-                style = MaterialTheme.typography.bodyLarge,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                text = stringResource(R.string.status_message),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            when (state) {
+                AuthState.NotConfigured -> Message(stringResource(R.string.sign_in_unavailable))
+                AuthState.Loading -> CircularProgressIndicator()
+                AuthState.Offline -> {
+                    Message(stringResource(R.string.session_offline))
+                    OutlinedButton(onClick = onSignOut) { Text(stringResource(R.string.sign_out)) }
+                }
+                is AuthState.SignedOut -> {
+                    Message(stringResource(R.string.welcome_message))
+                    Button(onClick = onSignIn) { Text(stringResource(R.string.sign_in_google)) }
+                    if (state.failed) {
+                        Text(
+                            text = stringResource(R.string.sign_in_failed),
+                            color = MaterialTheme.colorScheme.error,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+                is AuthState.SignedIn -> {
+                    Message(stringResource(R.string.signed_in_as, state.email))
+                    OutlinedButton(onClick = onSignOut) { Text(stringResource(R.string.sign_out)) }
+                }
+            }
         }
     }
+}
+
+@Composable
+private fun Message(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyLarge,
+        textAlign = TextAlign.Center,
+    )
 }

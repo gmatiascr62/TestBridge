@@ -2,5 +2,10 @@
 <resources>
     <string name="app_name">TestBridge</string>
     <string name="welcome_message">Conectamos desarrolladores Android con testers reales.</string>
-    <string name="status_message">Versión inicial en construcción</string>
+    <string name="sign_in_google">Continuar con Google</string>
+    <string name="sign_in_failed">No pudimos iniciar sesión. Revisá tu conexión y probá de nuevo.</string>
+    <string name="sign_in_unavailable">El inicio de sesión todavía no está configurado.</string>
+    <string name="session_offline">No pudimos renovar tu sesión. Se reintenta automáticamente.</string>
+    <string name="signed_in_as">Sesión iniciada como\n%1$s</string>
+    <string name="sign_out">Cerrar sesión</string>
 </resources>
