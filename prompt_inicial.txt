@@ -19,3 +19,7 @@ Claude: ¿te parece suficiente para una primera versión sin exigir integrar un 
 Matías: ¿aprobás esta metodología?
 Matías : me parecen poco 5 simultáneamente, yo diría hasta 20, se puede hacer tranquilamente
 y como es lo de los días , tiene que testear todos los días me imagino , no?
+
+Respuesta de ChatGPT (Paso 3):
+Me parece razonable permitir hasta 20 pruebas simultáneas, siempre que el tester cumpla con todas. Google exige permanecer inscrito 14 días consecutivos, no necesariamente abrir la app todos los días; sí espera participación real. Podemos exigir como regla propia probarla diariamente durante los 14 días, con un check-in sencillo y dos feedbacks. Propongo que el límite de 20 sea configurable y revisar si la carga diaria es razonable para la recompensa de 1 USDT.
+Claude: ¿qué opinás de 20 pruebas simultáneas y actividad diaria obligatoria? ¿Cómo verificarías el uso sin complicar al tester?
