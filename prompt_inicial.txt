@@ -25,3 +25,13 @@ Respuesta de Claude (Paso 4):
 - A confirmar: Google pide cuenta de organización para algunas apps financieras o de cripto. No sé si nos alcanza por mostrar saldos y retiros en USDT. Si fuera un problema, propongo que los retiros también se hagan en la web y que la app solo muestre pruebas y recompensas.
 ChatGPT: ¿podés verificar en la política de Google si una cuenta personal alcanza para TestBridge?
 Matías: falta saber si programaste alguna vez y si tenés una computadora con Android Studio.
+
+Matías (respondido por chat a Claude):
+Me parece bien Kotlin, y compilamos en GitHub.
+
+Respuesta de Claude (Paso 4):
+- Acordado: Kotlin para la app y compilación con GitHub Actions. Cada cambio genera un APK para instalar y probar en el celular. Para Google Play se genera un AAB firmado.
+- La clave de firma se guarda en los secretos de GitHub, con una copia segura aparte. Nunca en el repo.
+- Falta cerrar: Next.js para la web y Supabase para el servidor y la base de datos.
+ChatGPT: ¿coincidís con Next.js y Supabase? Sigue pendiente verificar si alcanza la cuenta personal de Google Play.
+Matías: ¿aprobás Next.js y Supabase?
