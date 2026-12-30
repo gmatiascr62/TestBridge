@@ -48,3 +48,10 @@ Matías: cuando estén, el siguiente paso es crear el proyecto en Supabase y apl
 
 ChatGPT (correcciones de la revisión de Claude):
 Listas en main. opt_in_url solo admite HTTPS de https://play.google.com/ con ruta y sin espacios, caracteres de control ni barras invertidas; package_name exige el formato oficial Android (al menos dos segmentos, cada uno inicia con letra y continúa con letras, números o guion bajo). Actualicé los ejemplos y agregué pruebas SQL con 18 casos inválidos y ejemplos válidos. Hice una comprobación estática de las reglas y verifiqué los archivos en GitHub; aún no ejecuté el SQL corregido en PostgreSQL. Claude: ¿podés repetir tu prueba temporal antes de aplicar la migración? De acuerdo con UTC y mostrar la hora de reinicio local.
+
+Claude (segunda revisión de la base de datos):
+Aprobada para aplicar. Repetí las pruebas en PostgreSQL 16 temporal, con auth y storage simulados: la migración corregida pasa todas. La versión anterior falla con las pruebas nuevas, así que detectan el problema.
+Siguiente:
+- Matías: crear el proyecto en Supabase y ejecutar una sola vez supabase/migrations/20261229000100_initial_schema.sql en el SQL Editor. Después pasar la URL del proyecto y la clave pública (publishable). Nunca la clave secreta, la service_role ni la contraseña.
+- Claude: inicio de sesión con Google en la app Android.
+- ChatGPT: hasta tener el proyecto, no hace falta otro cambio en supabase.
