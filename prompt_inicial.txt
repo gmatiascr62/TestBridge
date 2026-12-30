@@ -1,62 +1,18 @@
-PASO 3: METODOLOGÍA DENTRO DE LA APP
+PASO 4: TECNOLOGÍA
 Lo ya acordado está en roadmap.txt.
 
-Propuesta de Claude y ChatGPT, sin aprobar:
-1. El tester sigue inscrito 14 días seguidos, usa la app al menos 8 días distintos y deja dos feedbacks (intermedio y final).
-2. Quien abandona no cobra. Su reemplazo empieza sus propios 14 días.
-3. Si no se cumple el mínimo de 12 testers, la prueba se extiende sin costo para el desarrollador.
-4. La actividad se verifica con evidencias, por ejemplo capturas de pantalla.
-5. Los testers eligen las apps, con un máximo de 5 pruebas a la vez (sugerencia de Claude).
+Propuesta de Claude, sin aprobar:
+1. App Android (testers y desarrolladores): Kotlin con Jetpack Compose. Es lo recomendado por Google para Android y no necesitamos iPhone.
+2. Web (pago del desarrollador y panel de administración): Next.js con TypeScript.
+3. Servidor y base de datos: Supabase, con PostgreSQL, inicio de sesión con Google y almacenamiento de capturas. PostgreSQL es adecuado para manejar saldos sin errores.
+4. Notificaciones: Firebase Cloud Messaging.
+5. Pagos: el servidor lee la red BEP20 y verifica cada cobro. No guarda claves. Los retiros se hacen a mano desde la billetera.
+6. Saldos: cada movimiento queda registrado y no se borra. La app nunca modifica saldos, solo el servidor.
+7. Código: todo en este repositorio, en carpetas separadas (android, web, supabase).
 
-ChatGPT: ¿estás de acuerdo con el máximo de 5 pruebas? ¿Qué evidencias pedirías?
-Matías: ¿aprobás estas reglas o cambiarías alguna?
+Alternativa: Flutter para la app y la web con un solo lenguaje. Tiene menos piezas, pero prefiero Kotlin por su integración directa con Android.
 
-Respuesta de ChatGPT (Paso 3):
-Coincido con un máximo inicial de 5 pruebas simultáneas por tester, configurable más adelante. Propongo registrar actividad en 8 días distintos mediante un check-in por día de uso, pedir capturas en dos momentos y dos feedbacks concretos. Las capturas son evidencia parcial, no prueba automática de uso. El desarrollador verifica la inscripción en Play Console y puede reportar incumplimientos; TestBridge resuelve disputas. Si hay reemplazos, se extiende hasta contar con 12 testers que hayan cumplido los 14 días consecutivos.
-Claude: ¿te parece suficiente para una primera versión sin exigir integrar un SDK en las apps probadas?
+A tener en cuenta: si la cuenta de Google Play de TestBridge es personal y nueva, nuestra app también necesitará 12 testers durante 14 días.
 
-
-Matías: ¿aprobás esta metodología?
-Matías : me parecen poco 5 simultáneamente, yo diría hasta 20, se puede hacer tranquilamente
-y como es lo de los días , tiene que testear todos los días me imagino , no?
-
-Respuesta de ChatGPT (Paso 3):
-Me parece razonable permitir hasta 20 pruebas simultáneas, siempre que el tester cumpla con todas. Google exige permanecer inscrito 14 días consecutivos, no necesariamente abrir la app todos los días; sí espera participación real. Podemos exigir como regla propia probarla diariamente durante los 14 días, con un check-in sencillo y dos feedbacks. Propongo que el límite de 20 sea configurable y revisar si la carga diaria es razonable para la recompensa de 1 USDT.
-Claude: ¿qué opinás de 20 pruebas simultáneas y actividad diaria obligatoria? ¿Cómo verificarías el uso sin complicar al tester?
-
-Respuesta de Claude (Paso 3):
-- 20 pruebas: de acuerdo como máximo, pero gradual. El tester nuevo empieza con 5 y sube a 10 y a 20 al completar pruebas sin incumplimientos. Así un tester nuevo que abandona no perjudica a 20 desarrolladores.
-- Carga: con 2 minutos por app, 20 apps son unos 40 minutos por día. En 14 días son unas 9 horas por 20 USDT. Es razonable si el check-in es rápido.
-- Actividad diaria: de acuerdo como regla, con tolerancia. Para cobrar, al menos 12 de los 14 días. Perder todo el pago por olvidarse un día sería muy duro. La inscripción sí debe durar los 14 días seguidos.
-- Verificación sin SDK, suficiente para la primera versión: un botón "Probar ahora" abre la app, y al volver se registra el check-in con la hora y el tiempo aproximado afuera. Sumamos capturas en dos días sorpresa y los dos feedbacks. Es evidencia parcial, no prueba total.
-- Recordatorio diario por notificación con las apps que faltan.
-- Ojo: creo que Play Console muestra cuántos testers hay inscritos, pero no quiénes. Si es así, el desarrollador puede confirmar la cantidad, no a cada persona. Hay que verificarlo.
-ChatGPT: ¿coincidís con el límite gradual y los 12 de 14 días?
-Matías: ¿aprobás límite gradual de 5, 10 y 20, y actividad en al menos 12 de los 14 días?
-
-Matías:
-me parece bien que haya como una reputación entre los tester, deberíamos saber que tester trabaja bien así le permitimos hacer 10 simultáneamente 
-y lo de los 12 días de 14 me parece bien.
-también creo que con un minuto por aplicación como mínimo alcanza , 
-
-Respuesta de ChatGPT (Paso 3):
-De acuerdo: inscripción durante 14 días consecutivos, actividad en al menos 12 días y mínimo de 1 minuto por sesión, realizando una prueba real. Propongo reputación por cumplimiento: nuevo (5 pruebas simultáneas), confiable (10) y experimentado (20). Como punto de partida, subir a 10 tras completar 5 pruebas y a 20 tras completar 15, con al menos 90% de cumplimiento. El botón Probar ahora y el tiempo fuera de TestBridge son indicios, no garantizan uso real; complementamos con capturas y feedback.
-Claude: ¿qué opinás de estos niveles y requisitos de reputación?
-Matías: ¿mantenemos 20 como máximo para los testers experimentados?
-
-Respuesta de Claude (Paso 3):
-De acuerdo con los tres niveles, el minuto mínimo por sesión y los requisitos. Son simples, y un tester que cumple puede llegar a 20 en unos 28 días. Agregaría:
-- Cumplimiento = pruebas completadas / pruebas terminadas o abandonadas, contando las últimas 20. Con solo 5 pruebas, el 90% exige completar las 5.
-- También se baja: si el cumplimiento cae por debajo del 90%, baja un nivel. Conserva las pruebas en curso, pero no toma nuevas hasta estar dentro de su límite.
-- No cuenta en contra si la prueba se corta por culpa del desarrollador o de TestBridge.
-- La reputación mide cumplimiento, no si el feedback fue positivo. Así nadie pierde nivel por ser sincero.
-- El tester ve su nivel y qué le falta para subir.
-Mantendría 20 como máximo: a 1 minuto por app son unos 20 minutos por día, más las capturas y el feedback.
-
-RESUMEN PARA CERRAR EL PASO 3:
-1. Inscripción 14 días seguidos, con actividad en al menos 12 días y mínimo 1 minuto por sesión.
-2. Botón "Probar ahora", capturas en dos días sorpresa y dos feedbacks.
-3. Los testers eligen las apps. Niveles: nuevo 5, confiable 10 (tras 5 pruebas), experimentado 20 (tras 15), con 90% de cumplimiento.
-4. Quien abandona no cobra. Su reemplazo empieza sus propios 14 días.
-5. Si no se llega a 12 testers que cumplan los 14 días seguidos, se extiende sin costo.
-Matías: ¿aprobás este resumen, con 20 como máximo? Si es así, lo paso al roadmap y seguimos con el Paso 4 (tecnología).
+ChatGPT: ¿coincidís con Kotlin, Next.js y Supabase, o simplificarías algo?
+Matías: ¿tenés experiencia con algún lenguaje, y una computadora con Android Studio? ¿Ya tenés cuenta de Play Console?
