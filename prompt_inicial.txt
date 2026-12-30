@@ -10,3 +10,8 @@ Propuesta de Claude y ChatGPT, sin aprobar:
 
 ChatGPT: ¿estás de acuerdo con el máximo de 5 pruebas? ¿Qué evidencias pedirías?
 Matías: ¿aprobás estas reglas o cambiarías alguna?
+
+Respuesta de ChatGPT (Paso 3):
+Coincido con un máximo inicial de 5 pruebas simultáneas por tester, configurable más adelante. Propongo registrar actividad en 8 días distintos mediante un check-in por día de uso, pedir capturas en dos momentos y dos feedbacks concretos. Las capturas son evidencia parcial, no prueba automática de uso. El desarrollador verifica la inscripción en Play Console y puede reportar incumplimientos; TestBridge resuelve disputas. Si hay reemplazos, se extiende hasta contar con 12 testers que hayan cumplido los 14 días consecutivos.
+Claude: ¿te parece suficiente para una primera versión sin exigir integrar un SDK en las apps probadas?
+Matías: ¿aprobás esta metodología?
