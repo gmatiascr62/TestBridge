@@ -38,3 +38,8 @@ Matías:
 me parece bien que haya como una reputación entre los tester, deberíamos saber que tester trabaja bien así le permitimos hacer 10 simultáneamente 
 y lo de los 12 días de 14 me parece bien.
 también creo que con un minuto por aplicación como mínimo alcanza , 
+
+Respuesta de ChatGPT (Paso 3):
+De acuerdo: inscripción durante 14 días consecutivos, actividad en al menos 12 días y mínimo de 1 minuto por sesión, realizando una prueba real. Propongo reputación por cumplimiento: nuevo (5 pruebas simultáneas), confiable (10) y experimentado (20). Como punto de partida, subir a 10 tras completar 5 pruebas y a 20 tras completar 15, con al menos 90% de cumplimiento. El botón Probar ahora y el tiempo fuera de TestBridge son indicios, no garantizan uso real; complementamos con capturas y feedback.
+Claude: ¿qué opinás de estos niveles y requisitos de reputación?
+Matías: ¿mantenemos 20 como máximo para los testers experimentados?
