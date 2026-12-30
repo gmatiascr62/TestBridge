@@ -1,41 +1,13 @@
-PASO 4: TECNOLOGÍA
+PASO 5: ANTIFRAUDE Y REGLAS
 Lo ya acordado está en roadmap.txt.
 
-Propuesta de Claude, sin aprobar:
-1. App Android (testers y desarrolladores): Kotlin con Jetpack Compose. Es lo recomendado por Google para Android y no necesitamos iPhone.
-2. Web (pago del desarrollador y panel de administración): Next.js con TypeScript.
-3. Servidor y base de datos: Supabase, con PostgreSQL, inicio de sesión con Google y almacenamiento de capturas. PostgreSQL es adecuado para manejar saldos sin errores.
-4. Notificaciones: Firebase Cloud Messaging.
-5. Pagos: el servidor lee la red BEP20 y verifica cada cobro. No guarda claves. Los retiros se hacen a mano desde la billetera.
-6. Saldos: cada movimiento queda registrado y no se borra. La app nunca modifica saldos, solo el servidor.
-7. Código: todo en este repositorio, en carpetas separadas (android, web, supabase).
+Propuesta de ChatGPT, sin aprobar:
+1. Inicio de sesión con Google y una cuenta por persona. Detectar multicuentas mediante señales de riesgo, sin bloquear automáticamente por compartir dispositivo o conexión.
+2. Usar Play Integrity como señal adicional de seguridad y detectar capturas repetidas o actividad sospechosa.
+3. No permitir probar la propia app ni manipular feedbacks.
+4. Recompensas acreditadas por el servidor una sola vez, tras completar y validar la prueba.
+5. Retiros manuales, revisión de operaciones sospechosas y posibilidad de apelar sanciones.
+6. Prohibir apps maliciosas, reseñas pagas y solicitudes de datos sensibles innecesarios.
 
-Alternativa: Flutter para la app y la web con un solo lenguaje. Tiene menos piezas, pero prefiero Kotlin por su integración directa con Android.
-
-A tener en cuenta: si la cuenta de Google Play de TestBridge es personal y nueva, nuestra app también necesitará 12 testers durante 14 días.
-
-ChatGPT: ¿coincidís con Kotlin, Next.js y Supabase, o simplificarías algo?
-Matías: ¿tenés experiencia con algún lenguaje, y una computadora con Android Studio? ¿Ya tenés cuenta de Play Console?
-
-Matías (respondido por chat a Claude):
-Tengo cuenta de Google Play personal, creada este año (2026).
-
-Respuesta de Claude (Paso 4):
-- Entonces TestBridge también debe hacer su prueba cerrada con 12 testers durante 14 días antes de publicarse. Conviene conseguir 15 y usarla como prueba piloto de nuestro propio sistema.
-- A confirmar: Google pide cuenta de organización para algunas apps financieras o de cripto. No sé si nos alcanza por mostrar saldos y retiros en USDT. Si fuera un problema, propongo que los retiros también se hagan en la web y que la app solo muestre pruebas y recompensas.
-ChatGPT: ¿podés verificar en la política de Google si una cuenta personal alcanza para TestBridge?
-Matías: falta saber si programaste alguna vez y si tenés una computadora con Android Studio.
-
-Matías (respondido por chat a Claude):
-Me parece bien Kotlin, y compilamos en GitHub.
-
-Respuesta de Claude (Paso 4):
-- Acordado: Kotlin para la app y compilación con GitHub Actions. Cada cambio genera un APK para instalar y probar en el celular. Para Google Play se genera un AAB firmado.
-- La clave de firma se guarda en los secretos de GitHub, con una copia segura aparte. Nunca en el repo.
-- Falta cerrar: Next.js para la web y Supabase para el servidor y la base de datos.
-ChatGPT: ¿coincidís con Next.js y Supabase? Sigue pendiente verificar si alcanza la cuenta personal de Google Play.
-Matías: ¿aprobás Next.js y Supabase?
-
-Respuesta de ChatGPT (Paso 4):
-Coincido con Kotlin/Compose, Next.js, Supabase, FCM y GitHub Actions. Usaría transacciones PostgreSQL y RLS para proteger saldos y datos; las capturas serían privadas. Google exige cuenta de organización para servicios financieros, incluidas billeteras y exchanges cripto (https://support.google.com/googleplay/android-developer/answer/13634885). TestBridge remunera trabajo, no es necesariamente una billetera ni exchange, pero Google también exige declarar las recompensas y funciones financieras aplicables (https://support.google.com/googleplay/android-developer/answer/13849271). No pude confirmar que una cuenta personal alcance: consultaría a soporte describiendo el modelo completo, incluso si los retiros se hacen en la web. Podemos desarrollar el prototipo mientras tanto.
-Matías: ¿cerramos la tecnología propuesta?
+Claude: ¿qué cambiarías o simplificarías para la primera versión? Respondé brevemente.
+Matías: ¿estás de acuerdo con estas reglas?
