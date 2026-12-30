@@ -54,6 +54,22 @@ Por confirmar antes de publicar (se puede desarrollar el prototipo mientras tant
 - PREGUNTAR A GOOGLE: qué recompensas y funciones financieras hay que declarar.
   https://support.google.com/googleplay/android-developer/answer/13849271
 
-PRÓXIMOS PASOS [PENDIENTES]
-- Paso 5: antifraude y reglas
-- Paso 6: pantallas y primera versión
+PASO 5: ANTIFRAUDE Y REGLAS [CERRADO]
+- Inicio de sesión con Google, una cuenta por persona y solo mayores de 18 años.
+- El sistema marca casos sospechosos (multicuentas, capturas repetidas, actividad rara). Matías decide desde el panel, sin sanciones automáticas.
+- Compartir dispositivo o conexión no bloquea por sí solo.
+- Una dirección de retiro por cuenta. Si se repite en otra, va a revisión.
+- Matías aprueba cada app antes de mostrarla a los testers.
+- Nadie prueba su propia app ni manipula feedbacks.
+- El desarrollador tiene 3 días para objetar una prueba terminada, con motivo. Si no responde, el tester cobra si cumplió los requisitos.
+- La recompensa la acredita el servidor una sola vez, tras validar la prueba.
+- Retiros manuales, con revisión de operaciones sospechosas.
+- Sanciones: aviso por faltas leves y suspensión por fraude, con apelación. Mientras se apela, el saldo queda retenido. Lo ganado legítimamente no se quita.
+- Devolución al desarrollador: total, menos la comisión de red, si la prueba no empezó. Si ya empezó, solo si la falla es de TestBridge.
+- Prohibido: apps maliciosas, reseñas pagas y pedir datos sensibles innecesarios.
+- Play Integrity: se suma cuando la app esté en Google Play.
+Por definir en privado:
+- Criterios exactos de detección. No escribirlos mientras el repositorio sea público.
+
+PASO 6: PANTALLAS Y PRIMERA VERSIÓN [EN DEBATE]
+- Ver prompt_inicial.txt.

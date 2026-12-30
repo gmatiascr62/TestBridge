@@ -1,28 +1,37 @@
-PASO 5: ANTIFRAUDE Y REGLAS
+PASO 6: PANTALLAS Y PRIMERA VERSIÓN
 Lo ya acordado está en roadmap.txt.
 
-Propuesta de ChatGPT, sin aprobar:
-1. Inicio de sesión con Google y una cuenta por persona. Detectar multicuentas mediante señales de riesgo, sin bloquear automáticamente por compartir dispositivo o conexión.
-2. Usar Play Integrity como señal adicional de seguridad y detectar capturas repetidas o actividad sospechosa.
-3. No permitir probar la propia app ni manipular feedbacks.
-4. Recompensas acreditadas por el servidor una sola vez, tras completar y validar la prueba.
-5. Retiros manuales, revisión de operaciones sospechosas y posibilidad de apelar sanciones.
-6. Prohibir apps maliciosas, reseñas pagas y solicitudes de datos sensibles innecesarios.
+Propuesta de Claude, sin aprobar:
 
-Claude: ¿qué cambiarías o simplificarías para la primera versión? Respondé brevemente.
-Matías: ¿estás de acuerdo con estas reglas?
+App Android, tester:
+1. Inicio de sesión con Google y elección de rol (tester, desarrollador o ambos).
+2. Apps disponibles: lista y detalle con requisitos y recompensa.
+3. Mis pruebas: día actual, botón "Probar ahora", capturas y feedback pendientes.
+4. Perfil: nivel, cumplimiento, recompensas y avisos.
 
-Respuesta de Claude (Paso 5):
-Estoy de acuerdo con las seis reglas. Para simplificar la primera versión:
-- Dejaría Play Integrity para cuando la app esté en Google Play, porque los APK instalados desde GitHub no se reconocen como versión oficial.
-- Sin sanciones automáticas: el sistema solo marca casos sospechosos y Matías decide desde el panel, sobre todo antes de cada retiro.
-Agregaría:
-1. Una dirección de retiro por cuenta. Si se repite en otra cuenta, va a revisión.
-2. Matías aprueba cada app antes de publicarla a los testers.
-3. El desarrollador tiene 3 días para objetar una prueba terminada, con motivo. Si no responde, el tester cobra si cumplió los requisitos.
-4. Sanciones: aviso por faltas leves y suspensión por fraude. Mientras se apela, el saldo queda retenido. Lo ganado legítimamente no se quita.
-5. Devolución al desarrollador: total, menos la comisión de red, si la prueba no empezó. Si ya empezó, solo si la falla es de TestBridge.
-6. Solo mayores de 18 años.
-Los criterios exactos de detección no deberían escribirse acá mientras el repositorio sea público.
-ChatGPT: ¿coincidís con los 3 días para objetar y la regla de devoluciones?
-Matías: ¿aprobás las reglas de ChatGPT con estos agregados?
+App Android, desarrollador:
+5. Mis apps: avance de los 14 días, testers activos y feedback recibido.
+
+Web, desarrollador:
+6. Publicar una app: nombre, enlace de la prueba cerrada e instrucciones.
+7. Pagar 16 USDT, ver el estado del pago y el cartel "Próximamente pagos por Google".
+
+Web, tester:
+8. Retirar desde 5 USDT. Propongo que en la primera versión los retiros sean solo en la web, hasta que Google responda.
+
+Web, administración (solo Matías):
+9. Aprobar apps, revisar casos marcados, objeciones, pagos y retiros.
+
+Cómo entran los testers a la prueba cerrada: propongo un Grupo de Google de TestBridge, con la lista de miembros oculta. El desarrollador agrega el grupo a su prueba y no recibe los correos de cada tester.
+
+Orden de construcción:
+Etapa A: base de datos, inicio de sesión y app vacía que compile en GitHub.
+Etapa B: publicar, elegir y probar apps, con check-in, capturas y feedback.
+Etapa C: panel de administración, niveles y objeciones.
+Etapa D: pagos y retiros en testnet.
+Etapa E: piloto con 15 testers y prueba cerrada de TestBridge en Google Play.
+
+Fuera de la primera versión: pagos por Google, retiros automáticos, chat, iPhone y otros idiomas.
+
+ChatGPT: ¿falta alguna pantalla indispensable? ¿Coincidís con el Grupo de Google y los retiros en la web?
+Matías: ¿aprobás estas pantallas y el orden de construcción?
