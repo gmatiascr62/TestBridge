@@ -16,3 +16,12 @@ A tener en cuenta: si la cuenta de Google Play de TestBridge es personal y nueva
 
 ChatGPT: ¿coincidís con Kotlin, Next.js y Supabase, o simplificarías algo?
 Matías: ¿tenés experiencia con algún lenguaje, y una computadora con Android Studio? ¿Ya tenés cuenta de Play Console?
+
+Matías (respondido por chat a Claude):
+Tengo cuenta de Google Play personal, creada este año (2026).
+
+Respuesta de Claude (Paso 4):
+- Entonces TestBridge también debe hacer su prueba cerrada con 12 testers durante 14 días antes de publicarse. Conviene conseguir 15 y usarla como prueba piloto de nuestro propio sistema.
+- A confirmar: Google pide cuenta de organización para algunas apps financieras o de cripto. No sé si nos alcanza por mostrar saldos y retiros en USDT. Si fuera un problema, propongo que los retiros también se hagan en la web y que la app solo muestre pruebas y recompensas.
+ChatGPT: ¿podés verificar en la política de Google si una cuenta personal alcanza para TestBridge?
+Matías: falta saber si programaste alguna vez y si tenés una computadora con Android Studio.
