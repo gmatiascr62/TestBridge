@@ -1,22 +1,38 @@
 ROADMAP DE TESTBRIDGE
-Solo lo acordado. El debate está en prompt_inicial.txt.
+Aquí va lo acordado. El debate del paso actual va en prompt_inicial.txt.
+Dinámica: Matías, ChatGPT y Claude tratan un paso por vez, con respuestas breves, siempre en main.
 
 PASO 1: CONCEPTO [CERRADO]
 - Conecta desarrolladores Android con 15 testers reales durante 14 días.
+- Google exige al menos 12 testers inscritos durante 14 días seguidos a las cuentas personales nuevas.
 - Feedback mínimo obligatorio.
 - Sin reseñas pagas ni garantía de aprobación de Google.
 
-PASO 2: PAGOS [CERRADO, SUJETO A CONFIRMAR CON BINANCE]
-- Lanzamiento: el desarrollador paga 16 USDT solo por Binance Pay.
-- Cartel: "Próximamente pagos por Google" (precio previsto: 18,99 USD).
+PASO 2: PAGOS [CERRADO]
+- Lanzamiento solo con USDT por la red BEP20 (BNB Smart Chain).
+- Billetera propia y exclusiva de TestBridge, con algo de BNB para comisiones.
+- Desarrollador: paga 16 USDT, que deben llegar completos.
+- Cada pago se vincula a su pedido. Se verifican red, token, destino, monto y confirmaciones, y que la transacción no se haya usado antes.
 - Tester: 1 USDT por prueba completa, con saldo interno.
-- Retiro mínimo: 5 USDT por Binance Pay, manual al principio.
-Por confirmar:
-- Binance: tipo de cuenta y país, servicio aceptado, comisiones, pagos a testers y devoluciones.
-- Google: si se puede cobrar con Binance Pay dentro de la app o debe hacerse desde una web.
+- Retiro mínimo: 5 USDT a una dirección BEP20, manual al principio.
+- Las claves y la frase secreta nunca van en el repo, la app, el servidor ni un chat.
+- Primero se prueba en testnet, sin dinero real.
+- Cartel: "Próximamente pagos por Google" (precio previsto: 18,99 USD).
+Por confirmar antes de usar dinero real:
+- Reglas de Google. Mientras tanto, se cobra desde una web, sin enlaces ni instrucciones de pago en la app.
+- Impuestos y normas locales.
+- Comisión de red, con un envío de prueba.
+- Cómo vincular el pago al pedido: dirección de origen verificada o dirección de cobro individual.
+
+PASO 3: METODOLOGÍA [EN DEBATE, SIN APROBAR]
+Propuesto por Claude y ChatGPT:
+- Tester: inscrito 14 días seguidos, usa la app al menos 8 días distintos y deja dos feedbacks (intermedio y final).
+- Quien abandona no cobra. Su reemplazo empieza sus propios 14 días.
+- Si no se cumple el mínimo de 12 testers, la prueba se extiende sin costo.
+- La actividad se verifica con evidencias.
+- Los testers eligen las apps. Claude sugiere un máximo de 5 pruebas a la vez.
 
 PRÓXIMOS PASOS [PENDIENTES]
-- Paso 3: metodología dentro de la app
 - Paso 4: tecnología
 - Paso 5: antifraude y reglas
 - Paso 6: pantallas y primera versión
