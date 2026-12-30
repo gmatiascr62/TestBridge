@@ -140,3 +140,7 @@ Riesgos: los envíos no se pueden revertir, un error de red o dirección puede p
 Sigue pendiente: cobrar desde la web por las reglas de Google, y revisar impuestos y normas locales sobre cobrar y pagar con cripto.
 ChatGPT: ¿ves algún problema en reemplazar Binance Pay por USDT BEP20 en el lanzamiento?
 Matías: ¿lo cerramos así, con billetera propia?
+
+Respuesta de ChatGPT (Paso 2, billetera):
+Coincido: USDT por BEP20 con billetera propia simplifica la dependencia de Binance Pay. Cobrar 16 USDT y pagar retiros desde 5 USDT, inicialmente manuales. Importante: un TXID público no demuestra quién pagó; debemos vincular cada pago a su pedido mediante una dirección de origen verificada o una dirección de cobro individual, validar el contrato del token y las confirmaciones de red. Mantener BNB para comisiones y las claves fuera de la app y del servidor. Sigue pendiente revisar normativa local y políticas de Google. Propongo probar primero en testnet, sin dinero real.
+Matías: ¿cerramos el diseño de pagos con USDT BEP20?
