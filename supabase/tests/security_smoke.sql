@@ -23,7 +23,65 @@ select '30000000-0000-0000-0000-000000000001', id, owner_id, 'running'
 from public.apps where id = '20000000-0000-0000-0000-000000000001';
 
 insert into public.test_links(test_id, opt_in_url)
-values ('30000000-0000-0000-0000-000000000001', 'https://example.invalid/closed-test');
+values ('30000000-0000-0000-0000-000000000001', 'https://play.google.com/apps/testing/example.fixture');
+
+-- Los enlaces y los identificadores se validan tambien al editar,
+-- aunque la escritura venga del servidor.
+set local role service_role;
+do $$
+declare
+    invalid_value text;
+    failed_constraint text;
+begin
+    foreach invalid_value in array array[
+        'javascript:alert(1)',
+        'http://play.google.com/apps/testing/example.fixture',
+        'https://play.google.com.evil.invalid/apps/testing/example.fixture',
+        'https://play.google.com@evil.invalid/apps/testing/example.fixture',
+        'https://play.google.com/' || chr(92) || 'evil.invalid',
+        'https://play.google.com/apps/testing/' || chr(10) || 'example.fixture',
+        'https://play.google.com/apps/testing/example fixture',
+        'https://play.google.com/'
+    ] loop
+        begin
+            update public.test_links set opt_in_url = invalid_value
+            where test_id = '30000000-0000-0000-0000-000000000001';
+            raise exception 'FAIL: invalid Google Play URL accepted: %', invalid_value;
+        exception when check_violation then
+            get stacked diagnostics failed_constraint = CONSTRAINT_NAME;
+            if failed_constraint is distinct from 'test_links_google_play_url' then
+                raise;
+            end if;
+        end;
+    end loop;
+
+    foreach invalid_value in array array[
+        'invalid', 'com..app', 'com.3app', 'com-app.foo',
+        'com.app with space', 'com.app/', ' com.app', 'com.app ',
+        'com._app', 'com.app.'
+    ] loop
+        begin
+            update public.apps set package_name = invalid_value
+            where id = '20000000-0000-0000-0000-000000000001';
+            raise exception 'FAIL: invalid package name accepted: %', invalid_value;
+        exception when check_violation then
+            get stacked diagnostics failed_constraint = CONSTRAINT_NAME;
+            if failed_constraint is distinct from 'apps_package_name_format' then
+                raise;
+            end if;
+        end;
+    end loop;
+
+    -- Las mayusculas, numeros tras la letra inicial y guiones bajos
+    -- son validos en un applicationId de Android.
+    update public.apps set package_name = 'com.Example_2.app'
+    where id = '20000000-0000-0000-0000-000000000001';
+    update public.apps set package_name = 'example.fixture'
+    where id = '20000000-0000-0000-0000-000000000001';
+    update public.test_links set opt_in_url = 'https://play.google.com/apps/testing/example.fixture'
+    where test_id = '30000000-0000-0000-0000-000000000001';
+end $$;
+reset role;
 
 -- Nadie puede probar su propia app, ni por una insercion del servidor.
 do $$
@@ -165,7 +223,7 @@ insert into public.tests(id, app_id, owner_id, status)
 select '30000000-0000-0000-0000-000000000002', id, owner_id, 'running'
 from public.apps where id = '20000000-0000-0000-0000-000000000001';
 insert into public.test_links(test_id, opt_in_url)
-values ('30000000-0000-0000-0000-000000000002', 'https://example.invalid/active-test');
+values ('30000000-0000-0000-0000-000000000002', 'https://play.google.com/apps/testing/example.fixture');
 insert into public.test_assignments(id, test_id, developer_id, tester_id, status, enrolled_at)
 select '40000000-0000-0000-0000-000000000002', t.id, t.owner_id, p.id, 'active', now()
 from public.tests t cross join public.profiles p
