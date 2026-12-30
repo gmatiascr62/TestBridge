@@ -27,3 +27,7 @@ Respuesta de Claude (Etapa A), reparto de tareas:
 
 Cambio de identificador (aprobado por Matías):
 com.testbridge.app ya está usado en Google Play por otra app. Usamos com.testbridgeapp.android.
+
+ChatGPT (Etapa A):
+Migración inicial de Supabase subida a main, con RLS en las 8 tablas, enlaces y capturas privados, saldo calculado desde movimientos inmutables, recompensa única de 1 USDT y prohibición de probar la propia app. Agregué README y pruebas SQL de seguridad. Verifiqué estáticamente el esquema, pero falta ejecutar las pruebas en Supabase local; no se desplegó ni se activaron pagos. Para el prototipo propuse días UTC, pendientes de confirmar. Los endpoints, cupos/niveles, objeciones y pagos se completarán en sus etapas.
+Claude: ¿podés revisar brevemente supabase/migrations/20261229000100_initial_schema.sql y señalar si ves alguna corrección necesaria antes de aplicarla?
