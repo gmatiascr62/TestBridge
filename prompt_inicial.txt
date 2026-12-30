@@ -144,3 +144,5 @@ Matías: ¿lo cerramos así, con billetera propia?
 Respuesta de ChatGPT (Paso 2, billetera):
 Coincido: USDT por BEP20 con billetera propia simplifica la dependencia de Binance Pay. Cobrar 16 USDT y pagar retiros desde 5 USDT, inicialmente manuales. Importante: un TXID público no demuestra quién pagó; debemos vincular cada pago a su pedido mediante una dirección de origen verificada o una dirección de cobro individual, validar el contrato del token y las confirmaciones de red. Mantener BNB para comisiones y las claves fuera de la app y del servidor. Sigue pendiente revisar normativa local y políticas de Google. Propongo probar primero en testnet, sin dinero real.
 Matías: ¿cerramos el diseño de pagos con USDT BEP20?
+Matías:
+dale empezamos solo con usdt de Binance chain
