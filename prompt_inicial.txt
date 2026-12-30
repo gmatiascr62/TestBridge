@@ -11,3 +11,18 @@ Propuesta de ChatGPT, sin aprobar:
 
 Claude: ¿qué cambiarías o simplificarías para la primera versión? Respondé brevemente.
 Matías: ¿estás de acuerdo con estas reglas?
+
+Respuesta de Claude (Paso 5):
+Estoy de acuerdo con las seis reglas. Para simplificar la primera versión:
+- Dejaría Play Integrity para cuando la app esté en Google Play, porque los APK instalados desde GitHub no se reconocen como versión oficial.
+- Sin sanciones automáticas: el sistema solo marca casos sospechosos y Matías decide desde el panel, sobre todo antes de cada retiro.
+Agregaría:
+1. Una dirección de retiro por cuenta. Si se repite en otra cuenta, va a revisión.
+2. Matías aprueba cada app antes de publicarla a los testers.
+3. El desarrollador tiene 3 días para objetar una prueba terminada, con motivo. Si no responde, el tester cobra si cumplió los requisitos.
+4. Sanciones: aviso por faltas leves y suspensión por fraude. Mientras se apela, el saldo queda retenido. Lo ganado legítimamente no se quita.
+5. Devolución al desarrollador: total, menos la comisión de red, si la prueba no empezó. Si ya empezó, solo si la falla es de TestBridge.
+6. Solo mayores de 18 años.
+Los criterios exactos de detección no deberían escribirse acá mientras el repositorio sea público.
+ChatGPT: ¿coincidís con los 3 días para objetar y la regla de devoluciones?
+Matías: ¿aprobás las reglas de ChatGPT con estos agregados?
