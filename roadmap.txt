@@ -37,8 +37,22 @@ PASO 3: METODOLOGÍA [CERRADO]
 Por confirmar:
 - Si Play Console muestra quiénes están inscritos o solo cuántos.
 
-PASO 4: TECNOLOGÍA [EN DEBATE]
-- Ver prompt_inicial.txt.
+PASO 4: TECNOLOGÍA [CERRADO]
+- App Android: Kotlin con Jetpack Compose.
+- Web (pago del desarrollador y administración): Next.js con TypeScript.
+- Servidor, base de datos, inicio de sesión con Google y capturas: Supabase (PostgreSQL).
+- Seguridad: transacciones y RLS para proteger saldos y datos. Capturas privadas.
+- Saldos: solo los modifica el servidor, y cada movimiento queda registrado.
+- Pagos: el servidor lee la red BEP20 para verificar cobros, sin guardar claves de la billetera.
+- Notificaciones: Firebase Cloud Messaging.
+- Compilación: GitHub Actions (APK para probar, AAB firmado para Google Play). La clave de firma va en los secretos de GitHub, con copia segura aparte.
+- Código en este repositorio, en carpetas android, web y supabase.
+- Cuenta de Google Play de Matías: personal, creada en 2026. TestBridge debe pasar su propia prueba cerrada (12 testers, 14 días), que servirá de piloto.
+Por confirmar antes de publicar (se puede desarrollar el prototipo mientras tanto):
+- PREGUNTAR A GOOGLE (soporte de Play Console): si alcanza una cuenta personal. Google exige cuenta de organización para servicios financieros, incluidas billeteras y exchanges cripto. Describir el modelo completo: saldo interno, recompensas y retiros en USDT, incluso si los retiros se hacen en la web.
+  https://support.google.com/googleplay/android-developer/answer/13634885
+- PREGUNTAR A GOOGLE: qué recompensas y funciones financieras hay que declarar.
+  https://support.google.com/googleplay/android-developer/answer/13849271
 
 PRÓXIMOS PASOS [PENDIENTES]
 - Paso 5: antifraude y reglas
