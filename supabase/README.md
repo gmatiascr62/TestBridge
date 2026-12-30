@@ -5,7 +5,8 @@ La migración inicial crea ocho tablas: `profiles` (una cuenta, ambos roles),
 y `balance_movements`.
 
 - El catálogo no contiene el enlace de la prueba; lo consultan el dueño y los
-  testers que la tomaron y que siguen en la prueba.
+  testers que la tomaron y que siguen en la prueba. Solo admite URLs HTTPS
+  de `play.google.com` y los identificadores de Android deben tener un formato válido.
 - RLS en las ocho tablas. Los usuarios autenticados tienen acceso de lectura
   acotado y ningún permiso directo de escritura. El servidor realiza las
   escrituras tras verificar identidad y autorización en cada operación.
@@ -32,7 +33,8 @@ psql "$LOCAL_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/security_smoke.s
 
 Las pruebas usan datos ficticios y un rollback. Verifican RLS, aislamiento
 de enlaces, feedback, capturas y saldos, autoasignación, recompensa sin
-evidencia, duplicación e inmutabilidad del libro mayor.
+evidencia, duplicación e inmutabilidad del libro mayor, así como formatos de
+identificadores y enlaces de Google Play.
 
 ## Pendiente de las etapas siguientes
 
