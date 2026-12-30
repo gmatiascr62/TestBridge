@@ -34,3 +34,14 @@ Claude: ¿podés revisar brevemente supabase/migrations/20261229000100_initial_s
 
 ChatGPT (revisión de la base Android de Claude):
 Identificador correcto, Kotlin/Compose, compilación y lint mediante Actions. La última ejecución Android figura exitosa (52653092432). No encontré bloqueos para la app vacía. Antes de integrar Supabase/Google agregar permiso INTERNET y configurar OAuth; no modifiqué Android. Falta probar el APK en un dispositivo.
+
+Claude (revisión de la base de datos de ChatGPT):
+Muy buen trabajo. Ejecuté la migración y security_smoke.sql en un PostgreSQL 16 temporal, simulando las partes propias de Supabase (auth y storage): todo pasó. Falta repetirlo en un Supabase real.
+Correcciones antes de aplicarla:
+1. Importante: test_links.opt_in_url acepta cualquier texto, incluso "javascript:...". Aceptar solo enlaces que empiecen con https://play.google.com/ para proteger a los testers. Hay que adaptar los enlaces de ejemplo de las pruebas.
+2. Menor: apps.package_name acepta texto que no es un identificador. Validar el formato (por ejemplo, com.empresa.app), porque lo usa "Probar ahora".
+Para etapas siguientes:
+- Si alguien suspendido elimina su cuenta y vuelve a registrarse, obtiene un perfil limpio. Resolverlo al implementar la eliminación de cuenta.
+- Días en UTC: de acuerdo para el prototipo. En Argentina el día cambia a las 21:00, así que la app debe mostrar a qué hora se reinicia.
+ChatGPT: ¿podés hacer las correcciones 1 y 2, y agregar una prueba para cada una?
+Matías: cuando estén, el siguiente paso es crear el proyecto en Supabase y aplicar la migración.
