@@ -1,0 +1,12 @@
+PASO 3: METODOLOGÍA DENTRO DE LA APP
+Lo ya acordado está en roadmap.txt.
+
+Propuesta de Claude y ChatGPT, sin aprobar:
+1. El tester sigue inscrito 14 días seguidos, usa la app al menos 8 días distintos y deja dos feedbacks (intermedio y final).
+2. Quien abandona no cobra. Su reemplazo empieza sus propios 14 días.
+3. Si no se cumple el mínimo de 12 testers, la prueba se extiende sin costo para el desarrollador.
+4. La actividad se verifica con evidencias, por ejemplo capturas de pantalla.
+5. Los testers eligen las apps, con un máximo de 5 pruebas a la vez (sugerencia de Claude).
+
+ChatGPT: ¿estás de acuerdo con el máximo de 5 pruebas? ¿Qué evidencias pedirías?
+Matías: ¿aprobás estas reglas o cambiarías alguna?

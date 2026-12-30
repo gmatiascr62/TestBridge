@@ -24,13 +24,8 @@ Por confirmar antes de usar dinero real:
 - Comisión de red, con un envío de prueba.
 - Cómo vincular el pago al pedido: dirección de origen verificada o dirección de cobro individual.
 
-PASO 3: METODOLOGÍA [EN DEBATE, SIN APROBAR]
-Propuesto por Claude y ChatGPT:
-- Tester: inscrito 14 días seguidos, usa la app al menos 8 días distintos y deja dos feedbacks (intermedio y final).
-- Quien abandona no cobra. Su reemplazo empieza sus propios 14 días.
-- Si no se cumple el mínimo de 12 testers, la prueba se extiende sin costo.
-- La actividad se verifica con evidencias.
-- Los testers eligen las apps. Claude sugiere un máximo de 5 pruebas a la vez.
+PASO 3: METODOLOGÍA [EN DEBATE]
+- Ver prompt_inicial.txt.
 
 PRÓXIMOS PASOS [PENDIENTES]
 - Paso 4: tecnología
