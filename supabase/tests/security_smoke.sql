@@ -1,0 +1,194 @@
+-- Ejecutar como administrador en una instancia LOCAL de Supabase con
+-- la migracion aplicada: psql -v ON_ERROR_STOP=1 -f supabase/tests/security_smoke.sql
+-- Todas las filas de prueba se revierten al terminar.
+begin;
+
+insert into auth.users (id, email) values
+    ('10000000-0000-0000-0000-000000000001', 'developer@example.invalid'),
+    ('10000000-0000-0000-0000-000000000002', 'tester@example.invalid'),
+    ('10000000-0000-0000-0000-000000000003', 'other@example.invalid');
+update public.profiles set adult_confirmed_at = now()
+    where auth_user_id in (
+        '10000000-0000-0000-0000-000000000001',
+        '10000000-0000-0000-0000-000000000002',
+        '10000000-0000-0000-0000-000000000003'
+    );
+
+insert into public.apps(id, owner_id, name, package_name, status)
+select '20000000-0000-0000-0000-000000000001', id, 'Fixture App', 'example.fixture', 'approved'
+from public.profiles where auth_user_id = '10000000-0000-0000-0000-000000000001';
+
+insert into public.tests(id, app_id, owner_id, status)
+select '30000000-0000-0000-0000-000000000001', id, owner_id, 'running'
+from public.apps where id = '20000000-0000-0000-0000-000000000001';
+
+insert into public.test_links(test_id, opt_in_url)
+values ('30000000-0000-0000-0000-000000000001', 'https://example.invalid/closed-test');
+
+-- Nadie puede probar su propia app, ni por una insercion del servidor.
+do $$
+begin
+    begin
+        insert into public.test_assignments(test_id, developer_id, tester_id)
+        select id, owner_id, owner_id
+        from public.tests where id = '30000000-0000-0000-0000-000000000001';
+        raise exception 'FAIL: self testing accepted';
+    exception when check_violation then null;
+    end;
+end $$;
+
+insert into public.test_assignments(id, test_id, developer_id, tester_id, status,
+    enrolled_at, submitted_at, approved_at)
+select '40000000-0000-0000-0000-000000000001', t.id, t.owner_id, p.id, 'approved',
+       now() - interval '20 days', now() - interval '5 days', now() - interval '1 day'
+from public.tests t cross join public.profiles p
+where t.id = '30000000-0000-0000-0000-000000000001'
+  and p.auth_user_id = '10000000-0000-0000-0000-000000000002';
+
+-- Sin evidencias no hay recompensa (aunque el estado sea approved).
+do $$
+begin
+    begin
+        insert into public.balance_movements(profile_id, assignment_id, amount_usdt)
+        select tester_id, id, 1 from public.test_assignments
+        where id = '40000000-0000-0000-0000-000000000001';
+        raise exception 'FAIL: reward without evidence';
+    exception when check_violation then null;
+    end;
+end $$;
+
+insert into public.check_ins(assignment_id, enrolled_on, activity_date,
+    session_seconds, screenshot_path, status, validated_at)
+select a.id, a.enrolled_on, a.enrolled_on + d.n, 60,
+    case when d.n in (2, 8) then a.id::text || '/' || d.n::text || '.png' end,
+    'accepted', now()
+from public.test_assignments a cross join generate_series(0, 11) as d(n)
+where a.id = '40000000-0000-0000-0000-000000000001';
+
+insert into public.feedback(assignment_id, kind, body) values
+    ('40000000-0000-0000-0000-000000000001', 'intermediate', 'Fixture midway'),
+    ('40000000-0000-0000-0000-000000000001', 'final', 'Fixture final');
+
+set local role service_role;
+insert into public.balance_movements(profile_id, assignment_id, amount_usdt)
+select tester_id, id, 1 from public.test_assignments
+where id = '40000000-0000-0000-0000-000000000001';
+
+do $$
+begin
+    begin
+        insert into public.balance_movements(profile_id, assignment_id, amount_usdt)
+        select tester_id, id, 1 from public.test_assignments
+        where id = '40000000-0000-0000-0000-000000000001';
+        raise exception 'FAIL: duplicate reward accepted';
+    exception when unique_violation then null;
+    end;
+    begin
+        update public.balance_movements set amount_usdt = 1
+        where assignment_id = '40000000-0000-0000-0000-000000000001';
+        raise exception 'FAIL: service role can update ledger';
+    exception when insufficient_privilege then null;
+    end;
+    begin
+        delete from public.balance_movements
+        where assignment_id = '40000000-0000-0000-0000-000000000001';
+        raise exception 'FAIL: service role can delete ledger';
+    exception when insufficient_privilege then null;
+    end;
+end $$;
+reset role;
+
+-- Incluso el propietario SQL recibe un error al editar el libro mayor.
+do $$
+begin
+    begin
+        delete from public.balance_movements
+        where assignment_id = '40000000-0000-0000-0000-000000000001';
+        raise exception 'FAIL: immutable ledger trigger did not fire';
+    exception when object_not_in_prerequisite_state then null;
+    end;
+end $$;
+
+-- Un tercero puede ver el catalogo pero no enlaces, capturas ni saldos ajenos.
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000003', true);
+do $$
+begin
+    if (select count(*) from public.profiles) <> 1
+       or not exists(select 1 from public.tests where id = '30000000-0000-0000-0000-000000000001')
+       or exists(select 1 from public.test_links where test_id = '30000000-0000-0000-0000-000000000001')
+       or exists(select 1 from public.test_assignments where id = '40000000-0000-0000-0000-000000000001')
+       or exists(select 1 from public.check_ins where assignment_id = '40000000-0000-0000-0000-000000000001')
+       or exists(select 1 from public.feedback where assignment_id = '40000000-0000-0000-0000-000000000001')
+       or exists(select 1 from public.balance_movements where assignment_id = '40000000-0000-0000-0000-000000000001')
+    then raise exception 'FAIL: third party RLS'; end if;
+    begin
+        update public.profiles set tester_level = 'experienced';
+        raise exception 'FAIL: client can alter tester level';
+    exception when insufficient_privilege then null;
+    end;
+    begin
+        insert into public.balance_movements(profile_id, assignment_id, amount_usdt)
+        values (gen_random_uuid(), '40000000-0000-0000-0000-000000000001', 1);
+        raise exception 'FAIL: client can insert ledger';
+    exception when insufficient_privilege then null;
+    end;
+end $$;
+
+-- El tester ve sus evidencias y su saldo, pero no el perfil del desarrollador.
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000002', true);
+do $$
+begin
+    if (select count(*) from public.profiles) <> 1
+       or (select count(*) from public.check_ins where assignment_id = '40000000-0000-0000-0000-000000000001') <> 12
+       or (select count(*) from public.balance_movements where assignment_id = '40000000-0000-0000-0000-000000000001') <> 1
+       or exists(select 1 from public.test_links where test_id = '30000000-0000-0000-0000-000000000001')
+    then raise exception 'FAIL: tester RLS'; end if;
+end $$;
+
+-- El desarrollador ve asignaciones, su enlace y feedback, pero no saldos
+-- ni rutas de capturas del tester.
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000001', true);
+do $$
+begin
+    if not exists(select 1 from public.test_assignments where id = '40000000-0000-0000-0000-000000000001')
+       or not exists(select 1 from public.test_links where test_id = '30000000-0000-0000-0000-000000000001')
+       or (select count(*) from public.feedback where assignment_id = '40000000-0000-0000-0000-000000000001') <> 2
+       or exists(select 1 from public.check_ins where assignment_id = '40000000-0000-0000-0000-000000000001')
+       or exists(select 1 from public.balance_movements where assignment_id = '40000000-0000-0000-0000-000000000001')
+    then raise exception 'FAIL: developer RLS'; end if;
+end $$;
+reset role;
+
+-- Un tester activo SI puede ver su enlace, en una segunda prueba.
+insert into public.tests(id, app_id, owner_id, status)
+select '30000000-0000-0000-0000-000000000002', id, owner_id, 'running'
+from public.apps where id = '20000000-0000-0000-0000-000000000001';
+insert into public.test_links(test_id, opt_in_url)
+values ('30000000-0000-0000-0000-000000000002', 'https://example.invalid/active-test');
+insert into public.test_assignments(id, test_id, developer_id, tester_id, status, enrolled_at)
+select '40000000-0000-0000-0000-000000000002', t.id, t.owner_id, p.id, 'active', now()
+from public.tests t cross join public.profiles p
+where t.id = '30000000-0000-0000-0000-000000000002'
+  and p.auth_user_id = '10000000-0000-0000-0000-000000000002';
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000002', true);
+do $$
+begin
+    if not exists(select 1 from public.test_links where test_id = '30000000-0000-0000-0000-000000000002')
+    then raise exception 'FAIL: active tester cannot see link'; end if;
+end $$;
+reset role;
+
+do $$
+begin
+    if not exists(select 1 from storage.buckets where id = 'testbridge-screenshots' and not public)
+    then raise exception 'FAIL: screenshot bucket must be private'; end if;
+    if (select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace
+        where n.nspname = 'public' and c.relrowsecurity
+          and c.relname in ('profiles','apps','tests','test_links','test_assignments','check_ins','feedback','balance_movements')) <> 8
+    then raise exception 'FAIL: missing RLS'; end if;
+end $$;
+
+rollback;
