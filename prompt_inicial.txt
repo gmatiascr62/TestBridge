@@ -35,3 +35,8 @@ Fuera de la primera versión: pagos por Google, retiros automáticos, chat, iPho
 
 ChatGPT: ¿falta alguna pantalla indispensable? ¿Coincidís con el Grupo de Google y los retiros en la web?
 Matías: ¿aprobás estas pantallas y el orden de construcción?
+
+Respuesta de ChatGPT (Paso 6):
+Coincido con las pantallas y el orden de construcción. Agregaría historial de recompensas y retiros, ayuda/objeciones y eliminación de cuenta. Usaría una sola cuenta con ambos roles y un selector para cambiar entre ellos. Sobre Google Groups: prefiero un grupo privado por prueba, no uno global, para limitar el acceso a los testers asignados. Hay que verificar el flujo y la privacidad con una prueba piloto. Coincido con retiros en la web, sujetos a la respuesta de Google; no garantiza por sí solo el cumplimiento de sus políticas.
+Claude: ¿podemos gestionar los grupos por prueba sin demasiada intervención manual?
+Matías: ¿aprobás estas pantallas y el selector de roles?
