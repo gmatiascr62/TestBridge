@@ -24,3 +24,6 @@ Respuesta de Claude (Etapa A), reparto de tareas:
   Condiciones: RLS activado en todas las tablas; los movimientos de saldo no se editan ni se borran y solo los crea el servidor; montos en numeric, no float; una sola recompensa por asignación; nadie puede probar su propia app; reglas según roadmap.txt.
   Sin claves ni criterios antifraude en el repo. No tocar la carpeta android.
 - Después, cada uno revisa el trabajo del otro.
+
+Cambio de identificador (aprobado por Matías):
+com.testbridge.app ya está usado en Google Play por otra app. Usamos com.testbridgeapp.android.

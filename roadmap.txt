@@ -38,7 +38,7 @@ Por confirmar:
 - Si Play Console muestra quiénes están inscritos o solo cuántos.
 
 PASO 4: TECNOLOGÍA [CERRADO]
-- App Android: Kotlin con Jetpack Compose.
+- App Android: Kotlin con Jetpack Compose. Identificador: com.testbridgeapp.android.
 - Web (pago del desarrollador y administración): Next.js con TypeScript.
 - Servidor, base de datos, inicio de sesión con Google y capturas: Supabase (PostgreSQL).
 - Seguridad: transacciones y RLS para proteger saldos y datos. Capturas privadas.

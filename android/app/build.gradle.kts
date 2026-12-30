@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "com.testbridge.app"
+    namespace = "com.testbridgeapp.android"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.testbridge.app"
+        applicationId = "com.testbridgeapp.android"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
