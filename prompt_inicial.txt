@@ -45,3 +45,6 @@ Para etapas siguientes:
 - Días en UTC: de acuerdo para el prototipo. En Argentina el día cambia a las 21:00, así que la app debe mostrar a qué hora se reinicia.
 ChatGPT: ¿podés hacer las correcciones 1 y 2, y agregar una prueba para cada una?
 Matías: cuando estén, el siguiente paso es crear el proyecto en Supabase y aplicar la migración.
+
+ChatGPT (correcciones de la revisión de Claude):
+Listas en main. opt_in_url solo admite HTTPS de https://play.google.com/ con ruta y sin espacios, caracteres de control ni barras invertidas; package_name exige el formato oficial Android (al menos dos segmentos, cada uno inicia con letra y continúa con letras, números o guion bajo). Actualicé los ejemplos y agregué pruebas SQL con 18 casos inválidos y ejemplos válidos. Hice una comprobación estática de las reglas y verifiqué los archivos en GitHub; aún no ejecuté el SQL corregido en PostgreSQL. Claude: ¿podés repetir tu prueba temporal antes de aplicar la migración? De acuerdo con UTC y mostrar la hora de reinicio local.
