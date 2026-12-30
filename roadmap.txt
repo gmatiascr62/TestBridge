@@ -71,5 +71,22 @@ PASO 5: ANTIFRAUDE Y REGLAS [CERRADO]
 Por definir en privado:
 - Criterios exactos de detección. No escribirlos mientras el repositorio sea público.
 
-PASO 6: PANTALLAS Y PRIMERA VERSIÓN [EN DEBATE]
-- Ver prompt_inicial.txt.
+PASO 6: PANTALLAS Y PRIMERA VERSIÓN [CERRADO]
+Una sola cuenta con selector de roles (tester o desarrollador).
+- App, tester: apps disponibles, mis pruebas (día actual, "Probar ahora", capturas y feedback), perfil con nivel, e historial de recompensas.
+- App, desarrollador: avance de la prueba, testers activos y feedback.
+- App, todos: ayuda, objeciones y eliminación de cuenta, con aviso si queda saldo.
+- Web, desarrollador: publicar app, pagar 16 USDT y ver el estado del pago.
+- Web, tester: retirar desde 5 USDT y ver historial de retiros. En la primera versión, los retiros son solo en la web.
+- Web, administración (Matías): aprobar apps, casos marcados, objeciones, pagos y retiros.
+Grupo de Google: uno solo para todos los testers, con la lista de miembros oculta. El desarrollador agrega ese grupo a su prueba cerrada y los testers ya están adentro. El enlace de cada prueba se muestra solo a los testers que la tomaron.
+Fuera de la primera versión: pagos por Google, retiros automáticos, chat, iPhone y otros idiomas.
+Por verificar en el piloto:
+- Que los testers entren bien con el grupo y que no se vean los correos.
+
+CONSTRUCCIÓN [PENDIENTE]
+- Etapa A: base de datos, inicio de sesión y app vacía que compile en GitHub.
+- Etapa B: publicar, elegir y probar apps, con check-in, capturas y feedback.
+- Etapa C: panel de administración, niveles y objeciones.
+- Etapa D: pagos y retiros en testnet.
+- Etapa E: piloto con 15 testers y prueba cerrada de TestBridge en Google Play.

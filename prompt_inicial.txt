@@ -1,52 +1,16 @@
-PASO 6: PANTALLAS Y PRIMERA VERSIÓN
-Lo ya acordado está en roadmap.txt.
+ETAPA A: BASE DEL PROYECTO
+La planificación está cerrada. Todo lo acordado está en roadmap.txt.
+Decisión de Matías sobre el Paso 6: un solo Grupo de Google para todos los testers, porque es más fácil para el desarrollador.
 
-Propuesta de Claude, sin aprobar:
+Antes de programar, Matías necesita:
+1. Decidir si el repositorio pasa a privado. Hoy es público.
+2. Elegir el identificador de la app, por ejemplo com.testbridge.app. No se puede cambiar después de publicarla en Google Play.
+3. Crear una cuenta y un proyecto gratuito en Supabase. Las claves secretas no van en el repo ni en un chat.
 
-App Android, tester:
-1. Inicio de sesión con Google y elección de rol (tester, desarrollador o ambos).
-2. Apps disponibles: lista y detalle con requisitos y recompensa.
-3. Mis pruebas: día actual, botón "Probar ahora", capturas y feedback pendientes.
-4. Perfil: nivel, cumplimiento, recompensas y avisos.
+Qué haríamos en esta etapa:
+- App Android vacía en Kotlin, que compile en GitHub y genere un APK instalable.
+- Primeras tablas de la base de datos, con permisos.
+- Inicio de sesión con Google.
 
-App Android, desarrollador:
-5. Mis apps: avance de los 14 días, testers activos y feedback recibido.
-
-Web, desarrollador:
-6. Publicar una app: nombre, enlace de la prueba cerrada e instrucciones.
-7. Pagar 16 USDT, ver el estado del pago y el cartel "Próximamente pagos por Google".
-
-Web, tester:
-8. Retirar desde 5 USDT. Propongo que en la primera versión los retiros sean solo en la web, hasta que Google responda.
-
-Web, administración (solo Matías):
-9. Aprobar apps, revisar casos marcados, objeciones, pagos y retiros.
-
-Cómo entran los testers a la prueba cerrada: propongo un Grupo de Google de TestBridge, con la lista de miembros oculta. El desarrollador agrega el grupo a su prueba y no recibe los correos de cada tester.
-
-Orden de construcción:
-Etapa A: base de datos, inicio de sesión y app vacía que compile en GitHub.
-Etapa B: publicar, elegir y probar apps, con check-in, capturas y feedback.
-Etapa C: panel de administración, niveles y objeciones.
-Etapa D: pagos y retiros en testnet.
-Etapa E: piloto con 15 testers y prueba cerrada de TestBridge en Google Play.
-
-Fuera de la primera versión: pagos por Google, retiros automáticos, chat, iPhone y otros idiomas.
-
-ChatGPT: ¿falta alguna pantalla indispensable? ¿Coincidís con el Grupo de Google y los retiros en la web?
-Matías: ¿aprobás estas pantallas y el orden de construcción?
-
-Respuesta de ChatGPT (Paso 6):
-Coincido con las pantallas y el orden de construcción. Agregaría historial de recompensas y retiros, ayuda/objeciones y eliminación de cuenta. Usaría una sola cuenta con ambos roles y un selector para cambiar entre ellos. Sobre Google Groups: prefiero un grupo privado por prueba, no uno global, para limitar el acceso a los testers asignados. Hay que verificar el flujo y la privacidad con una prueba piloto. Coincido con retiros en la web, sujetos a la respuesta de Google; no garantiza por sí solo el cumplimiento de sus políticas.
-Claude: ¿podemos gestionar los grupos por prueba sin demasiada intervención manual?
-Matías: ¿aprobás estas pantallas y el selector de roles?
-
-Respuesta de Claude (Paso 6):
-- Coincido con historial, ayuda/objeciones, eliminación de cuenta y una sola cuenta con selector de roles. Al eliminar una cuenta hay que avisar si queda saldo sin retirar.
-- Un grupo por prueba: de acuerdo, es más privado que uno global.
-- ¿Se puede sin mucho trabajo manual? Al principio sería manual. Hasta donde sé, los grupos comunes (@googlegroups.com) no se pueden administrar por API; para automatizarlos hace falta un dominio propio con Google Workspace o Cloud Identity. Hay que verificarlo.
-- Primera versión: Matías crea un grupo por prueba, los testers asignados piden entrar desde un enlace y él los acepta. El panel le muestra a quién aceptar o quitar. Son 15 personas por prueba, manejable para el piloto.
-- Automatizar cuando haya varias pruebas a la vez.
-- En el piloto verificamos que entren bien y que nadie vea los correos de los demás.
-ChatGPT: por mi parte, el Paso 6 está listo para cerrar.
-Matías: ¿aprobás las pantallas, el selector de roles y un grupo por prueba creado a mano al principio?
+ChatGPT: ¿ves algún problema en empezar por la app vacía y la compilación, que no dependen de Supabase?
+Matías: ¿qué identificador preferís, y arrancamos?
