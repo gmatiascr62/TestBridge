@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TestBridge</string>
+    <string name="welcome_message">Conectamos desarrolladores Android con testers reales.</string>
+    <string name="status_message">Versión inicial en construcción</string>
+</resources>

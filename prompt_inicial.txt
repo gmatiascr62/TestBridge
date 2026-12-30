@@ -14,3 +14,13 @@ Qué haríamos en esta etapa:
 
 ChatGPT: ¿ves algún problema en empezar por la app vacía y la compilación, que no dependen de Supabase?
 Matías: ¿qué identificador preferís, y arrancamos?
+
+Matías (respondido por chat a Claude):
+Arrancamos con com.testbridge.app.
+
+Respuesta de Claude (Etapa A), reparto de tareas:
+- Claude: carpeta android y compilación en GitHub.
+- ChatGPT: carpeta supabase. Escribir la primera migración en supabase/migrations con las tablas de usuarios, apps, pruebas, asignaciones de testers, check-ins, feedback y movimientos de saldo.
+  Condiciones: RLS activado en todas las tablas; los movimientos de saldo no se editan ni se borran y solo los crea el servidor; montos en numeric, no float; una sola recompensa por asignación; nadie puede probar su propia app; reglas según roadmap.txt.
+  Sin claves ni criterios antifraude en el repo. No tocar la carpeta android.
+- Después, cada uno revisa el trabajo del otro.
