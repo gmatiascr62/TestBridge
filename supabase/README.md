@@ -1,0 +1,53 @@
+# TestBridge — Supabase / Etapa A
+
+La migración inicial crea ocho tablas: `profiles` (una cuenta, ambos roles),
+`apps`, `tests`, `test_links`, `test_assignments`, `check_ins`, `feedback`
+y `balance_movements`.
+
+- El catálogo no contiene el enlace de la prueba; lo consultan el dueño y los
+  testers que la tomaron y que siguen en la prueba.
+- RLS en las ocho tablas. Los usuarios autenticados tienen acceso de lectura
+  acotado y ningún permiso directo de escritura. El servidor realiza las
+  escrituras tras verificar identidad y autorización en cada operación.
+- Las capturas van al bucket privado `testbridge-screenshots`, por ahora
+  sin políticas de acceso para clientes. Las URLs firmadas y los endpoints de
+  subida se implementan en Etapa B.
+- El saldo se calcula sumando `amount_usdt` del libro mayor del usuario.
+  No existe una columna de saldo editable. La recompensa es exactamente
+  1 USDT (numeric), una sola vez por asignación aprobada. El libro mayor
+  rechaza ediciones, borrados y truncado.
+- Para el prototipo se cuentan los días de actividad en UTC y los 14 días
+  desde la inscripción individual. Confirmar el criterio en el piloto.
+
+## Probar en local
+
+Con Supabase CLI y Docker instalados, inicializar la configuración local
+(`supabase init`, si aún no existe), iniciar Supabase y aplicar las migraciones
+(`supabase start`, `supabase db reset` **solo en local**).
+Con la URL de PostgreSQL local que muestra `supabase status`, ejecutar:
+
+```sh
+psql "$LOCAL_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/security_smoke.sql
+```
+
+Las pruebas usan datos ficticios y un rollback. Verifican RLS, aislamiento
+de enlaces, feedback, capturas y saldos, autoasignación, recompensa sin
+evidencia, duplicación e inmutabilidad del libro mayor.
+
+## Pendiente de las etapas siguientes
+
+- Configurar Google OAuth y verificación de mayoría de edad. El trigger de alta
+  solo crea la identidad; no concede niveles ni confirma edad.
+- Endpoints de servidor con transacciones para asignaciones, cupos 5/10/20,
+  niveles y reputación, estados y sustituciones. El servidor debe bloquear
+  filas apropiadas para evitar exceder cupos en peticiones simultáneas.
+- Verificar inscripción real y continuidad, sesión, solicitudes de captura,
+  objeciones, validaciones administrativas y cierre de pruebas. Los mínimos
+  estructurales del roadmap no sustituyen la verificación humana.
+- Pagos, reservas, retiros y reversos del libro mayor se agregan en Etapa D
+  (testnet). No hay integración de dinero real. Tampoco hay claves en el repo.
+- Implementar eliminación de cuenta, retención/anónimización de datos y
+  resolución de saldo pendiente antes de producción.
+
+No guardar criterios internos de fraude en el repositorio. No usar credenciales
+de servidor en Android o en el navegador.
