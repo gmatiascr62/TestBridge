@@ -23,7 +23,10 @@ create table public.apps (
     id uuid primary key default gen_random_uuid(),
     owner_id uuid not null references public.profiles(id),
     name text not null check (char_length(btrim(name)) between 1 and 100),
-    package_name text not null check (char_length(btrim(package_name)) between 1 and 255),
+    package_name text not null constraint apps_package_name_format check (
+        char_length(package_name) between 3 and 255
+        and package_name collate "C" ~ '^[A-Za-z][A-Za-z0-9_]*([.][A-Za-z][A-Za-z0-9_]*)+$'
+    ),
     description text not null default '' check (char_length(description) <= 4000),
     status text not null default 'pending_review'
         check (status in ('pending_review', 'approved', 'rejected', 'archived')),
@@ -56,7 +59,12 @@ create index tests_status_idx on public.tests(status);
 -- El enlace cerrado no forma parte del catalogo visible.
 create table public.test_links (
     test_id uuid primary key references public.tests(id) on delete cascade,
-    opt_in_url text not null check (char_length(opt_in_url) between 1 and 2048),
+    opt_in_url text not null constraint test_links_google_play_url check (
+        char_length(opt_in_url) between 25 and 2048
+        and starts_with(opt_in_url, 'https://play.google.com/')
+        and opt_in_url !~ '[[:space:][:cntrl:]]'
+        and strpos(opt_in_url, chr(92)) = 0
+    ),
     updated_at timestamptz not null default now()
 );
 
