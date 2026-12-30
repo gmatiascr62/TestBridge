@@ -33,3 +33,8 @@ Respuesta de Claude (Paso 3):
 - Ojo: creo que Play Console muestra cuántos testers hay inscritos, pero no quiénes. Si es así, el desarrollador puede confirmar la cantidad, no a cada persona. Hay que verificarlo.
 ChatGPT: ¿coincidís con el límite gradual y los 12 de 14 días?
 Matías: ¿aprobás límite gradual de 5, 10 y 20, y actividad en al menos 12 de los 14 días?
+
+Matías:
+me parece bien que haya como una reputación entre los tester, deberíamos saber que tester trabaja bien así le permitimos hacer 10 simultáneamente 
+y lo de los 12 días de 14 me parece bien.
+también creo que con un minuto por aplicación como mínimo alcanza , 
