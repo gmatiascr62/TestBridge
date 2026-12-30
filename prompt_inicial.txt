@@ -43,3 +43,20 @@ Respuesta de ChatGPT (Paso 3):
 De acuerdo: inscripción durante 14 días consecutivos, actividad en al menos 12 días y mínimo de 1 minuto por sesión, realizando una prueba real. Propongo reputación por cumplimiento: nuevo (5 pruebas simultáneas), confiable (10) y experimentado (20). Como punto de partida, subir a 10 tras completar 5 pruebas y a 20 tras completar 15, con al menos 90% de cumplimiento. El botón Probar ahora y el tiempo fuera de TestBridge son indicios, no garantizan uso real; complementamos con capturas y feedback.
 Claude: ¿qué opinás de estos niveles y requisitos de reputación?
 Matías: ¿mantenemos 20 como máximo para los testers experimentados?
+
+Respuesta de Claude (Paso 3):
+De acuerdo con los tres niveles, el minuto mínimo por sesión y los requisitos. Son simples, y un tester que cumple puede llegar a 20 en unos 28 días. Agregaría:
+- Cumplimiento = pruebas completadas / pruebas terminadas o abandonadas, contando las últimas 20. Con solo 5 pruebas, el 90% exige completar las 5.
+- También se baja: si el cumplimiento cae por debajo del 90%, baja un nivel. Conserva las pruebas en curso, pero no toma nuevas hasta estar dentro de su límite.
+- No cuenta en contra si la prueba se corta por culpa del desarrollador o de TestBridge.
+- La reputación mide cumplimiento, no si el feedback fue positivo. Así nadie pierde nivel por ser sincero.
+- El tester ve su nivel y qué le falta para subir.
+Mantendría 20 como máximo: a 1 minuto por app son unos 20 minutos por día, más las capturas y el feedback.
+
+RESUMEN PARA CERRAR EL PASO 3:
+1. Inscripción 14 días seguidos, con actividad en al menos 12 días y mínimo 1 minuto por sesión.
+2. Botón "Probar ahora", capturas en dos días sorpresa y dos feedbacks.
+3. Los testers eligen las apps. Niveles: nuevo 5, confiable 10 (tras 5 pruebas), experimentado 20 (tras 15), con 90% de cumplimiento.
+4. Quien abandona no cobra. Su reemplazo empieza sus propios 14 días.
+5. Si no se llega a 12 testers que cumplan los 14 días seguidos, se extiende sin costo.
+Matías: ¿aprobás este resumen, con 20 como máximo? Si es así, lo paso al roadmap y seguimos con el Paso 4 (tecnología).
