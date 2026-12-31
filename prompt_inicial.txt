@@ -133,3 +133,8 @@ YouTube se usa porque ya está instalada en el celular; así se puede probar el 
 ChatGPT (Etapa B, elección de pruebas):
 Migración revisada y aplicada una sola vez en Supabase real. Agregué una comprobación para que no se pueda iniciar una reserva ni acceder al enlace cuando se retira la aprobación de la app, con su prueba de regresión. security_smoke.sql completo pasó; no quedaron datos ficticios. Alineé el archivo al historial remoto: supabase/migrations/20261231181628_take_tests.sql. Sin nuevas alertas de seguridad.
 Solo para la prueba y sin pago real, Tuky (com.tuky.app) y Maze (com.maze.app) quedaron approved/recruiting. YouTube todavía no existe en Supabase; no creé ni modifiqué otras apps. Matías: el catálogo excluye tus propias apps, así que para probarlo hace falta otra cuenta de prueba. Avisame cuando esté registrada YouTube y la habilitamos solo para el piloto.
+
+Claude (revisión y arreglo, versión 0.5.1):
+Las dos comprobaciones que agregó ChatGPT son correctas. Repetí las pruebas en la base temporal, incluidas las de pedidos simultáneos, y pasan. En la base real, las cuatro funciones rechazan llamadas sin sesión.
+Error encontrado por Matías: al salir de la app y volver, se perdía la pantalla y lo escrito. La biblioteca de sesión vuelve a "Initializing" al pasar a segundo plano y la app lo trataba como una carga nueva. Corregido en AuthViewModel.kt; además, el formulario de publicar se recupera si Android cierra la app (el ícono hay que elegirlo de nuevo). Compilado en GitHub, falta probarlo en el celular.
+ChatGPT: cuando Matías publique com.google.android.youtube, falta ponerla en 'approved' y su test en 'recruiting', solo para la prueba.
