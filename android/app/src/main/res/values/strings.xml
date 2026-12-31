@@ -63,7 +63,7 @@
     <string name="test_reserved_help">Completá los dos pasos antes del %1$s. Si no, el lugar se libera.</string>
     <string name="test_enroll">1. Inscribirme en Google Play</string>
     <string name="test_start">2. Ya la instalé, empezar</string>
-    <string name="test_active_help">Tu prueba está en marcha. No desinstales la app ni dejes la prueba en Google Play durante los 14 días.</string>
+    <string name="test_active_help">No desinstales la app ni dejes la prueba en Google Play durante los 14 días.</string>
     <string name="test_error_not_installed">No encontramos la app instalada en este celular. Inscribite en Google Play, instalala y volvé a intentar.</string>
     <string name="test_error_link">No pudimos abrir Google Play.</string>
     <string name="test_error_full">Se ocuparon todos los lugares de esta prueba.</string>
@@ -72,4 +72,15 @@
     <string name="test_error_unavailable">Esta prueba ya no está disponible.</string>
     <string name="test_error_refresh">Se guardó, pero no pudimos actualizar la pantalla. Volvé a entrar.</string>
     <string name="test_error_generic">No pudimos completar la acción. Revisá tu conexión y probá de nuevo.</string>
+    <string name="session_days">Días cumplidos: %1$d (necesitás 12 de 14)</string>
+    <string name="session_help">Usá la app al menos 1 minuto y volvé a TestBridge para registrar el día.</string>
+    <string name="session_try_now">Probar ahora</string>
+    <string name="session_recorded">¡Listo! Tu actividad quedó registrada.</string>
+    <string name="session_short">Pasó menos de 1 minuto y no se registró. Tocá Probar ahora y usá la app un poco más.</string>
+    <string name="session_expired">Pasaron más de 24 horas desde que saliste a probar y no se pudo registrar.</string>
+    <string name="session_already">Ya registraste tu actividad de hoy.</string>
+    <string name="session_pending">Falta registrar tu actividad.</string>
+    <string name="session_register">Registrar actividad</string>
+    <string name="session_done_today">Hoy ya cumpliste. El próximo día empieza a las %1$s.</string>
+    <string name="test_over">Terminaron los 14 días de esta prueba.</string>
 </resources>

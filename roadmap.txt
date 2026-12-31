@@ -26,6 +26,7 @@ Por confirmar antes de usar dinero real:
 
 PASO 3: METODOLOGÍA [CERRADO]
 - Tester: inscrito 14 días seguidos, con actividad en al menos 12 días y mínimo 1 minuto por sesión.
+- Actividad diaria: "Probar ahora" abre la app y, al volver tras 1 minuto o más, se registra el día. Mide el tiempo fuera de TestBridge, no el uso real. No se pide el permiso "Acceso al uso" en la primera versión.
 - Verificación: botón "Probar ahora", capturas en dos días sorpresa y dos feedbacks (intermedio y final). Es evidencia parcial.
 - Los testers eligen las apps.
 - Al tomar una prueba se reserva un lugar por 24 horas. El tester se inscribe en Google Play, instala la app y toca "Ya la instalé, empezar": ahí empiezan sus 14 días. TestBridge controla que la app esté instalada. Si vence el plazo, el lugar se libera sin sanción.

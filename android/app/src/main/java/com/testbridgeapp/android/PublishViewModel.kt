@@ -88,6 +88,7 @@ class PublishViewModel(
         mutableState.update { it.copy(loadFailed = false) }
         loadJob = viewModelScope.launch {
             try {
+                client.awaitSession()
                 // RLS tambien muestra apps aprobadas de otros: aca van solo las propias.
                 val rows = client.postgrest.from("apps")
                     .select(Columns.list("id", "name", "package_name", "status", "icon_path")) {
@@ -166,6 +167,7 @@ class PublishViewModel(
         mutableState.update { it.copy(sending = true, formError = null) }
         sendJob = viewModelScope.launch {
             try {
+                client.awaitSession()
                 val path = uploadedIconPath ?: "$owner/${UUID.randomUUID()}.png".also { newPath ->
                     val bytes = withContext(Dispatchers.Default) { icon.toPng() }
                     client.storage.from(ICON_BUCKET).upload(newPath, bytes)

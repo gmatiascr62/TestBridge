@@ -1,6 +1,7 @@
 package com.testbridgeapp.android
 
 import android.app.Application
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import androidx.annotation.StringRes
@@ -19,11 +20,18 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.json.JSONArray
 import org.json.JSONObject
+import org.json.JSONTokener
 
 sealed interface TestProgress {
     data class Open(val freePlaces: Int) : TestProgress
     data class Reserved(val until: OffsetDateTime, val link: String?) : TestProgress
-    data class Active(val day: Int) : TestProgress
+    data class Active(
+        val day: Int,
+        val completedDays: Int,
+        val doneToday: Boolean,
+        val over: Boolean,
+        val nextDayAt: OffsetDateTime,
+    ) : TestProgress
     data object Finished : TestProgress
 }
 
@@ -44,6 +52,11 @@ data class TestsState(
     val selectedId: String? = null,
     val working: Boolean = false,
     @param:StringRes val error: Int? = null,
+    @param:StringRes val notice: Int? = null,
+    /** App que la pantalla debe abrir; se limpia con onLaunched. */
+    val launchPackage: String? = null,
+    /** Se salio a probar y falta registrar la actividad. */
+    val sessionPending: Boolean = false,
 ) {
     val selected: TestItem? get() = tests?.find { it.id == selectedId }
 }
@@ -75,6 +88,8 @@ class TestsViewModel(application: Application) : AndroidViewModel(application) {
         mutableState.update { it.copy(loadFailed = false) }
         loadJob = viewModelScope.launch {
             try {
+                // Si Android cerro TestBridge durante la prueba, se registra al volver.
+                if (state.value.tests == null) finishSession()
                 refresh()
             } catch (e: CancellationException) {
                 throw e
@@ -84,15 +99,39 @@ class TestsViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private suspend fun finishSession() {
+        val client = requireNotNull(supabase)
+        client.awaitSession()
+        val result = JSONTokener(client.postgrest.rpc("finish_session").data).nextValue()
+        mutableState.update {
+            it.copy(
+                sessionPending = false,
+                notice = if (result == "recorded") R.string.session_recorded else null,
+                error = when (result) {
+                    "short" -> R.string.session_short
+                    "expired" -> R.string.session_expired
+                    else -> null
+                },
+            )
+        }
+    }
+
     private suspend fun refresh() {
         val client = requireNotNull(supabase)
+        client.awaitSession()
         val mine = parse(client.postgrest.rpc("my_tests").data) { row ->
             when (row.getString("status")) {
                 "reserved" -> TestProgress.Reserved(
                     until = OffsetDateTime.parse(row.getString("reserved_until")),
                     link = if (row.isNull("opt_in_url")) null else row.getString("opt_in_url"),
                 )
-                "active" -> TestProgress.Active(row.getInt("day_number"))
+                "active" -> TestProgress.Active(
+                    day = row.getInt("day_number"),
+                    completedDays = row.getInt("completed_days"),
+                    doneToday = row.getBoolean("done_today"),
+                    over = row.getBoolean("is_over"),
+                    nextDayAt = OffsetDateTime.parse(row.getString("next_day_at")),
+                )
                 else -> TestProgress.Finished
             }
         }
@@ -113,33 +152,60 @@ class TestsViewModel(application: Application) : AndroidViewModel(application) {
             }
     }
 
-    fun select(id: String) = mutableState.update { it.copy(selectedId = id, error = null) }
+    fun select(id: String) = mutableState.update { it.copy(selectedId = id, error = null, notice = null) }
 
     fun closeSelected() {
         if (state.value.working) return
-        mutableState.update { it.copy(selectedId = null, error = null) }
+        mutableState.update { it.copy(selectedId = null, error = null, notice = null) }
     }
 
     fun showLinkError() = mutableState.update { it.copy(error = R.string.test_error_link) }
 
-    fun take(test: TestItem) = run("take_test", test)
+    fun take(test: TestItem) = perform { rpc("take_test", test) }
 
     fun start(test: TestItem) {
         if (isInstalled(test.packageName)) {
-            run("start_test", test)
+            perform { rpc("start_test", test) }
         } else {
             mutableState.update { it.copy(error = R.string.test_error_not_installed) }
         }
     }
 
-    private fun run(function: String, test: TestItem) {
-        val client = supabase ?: return
+    /** El servidor anota la hora de salida y recien despues se abre la app. */
+    fun tryNow(test: TestItem) {
+        if (launchIntent(test.packageName) == null) {
+            mutableState.update { it.copy(error = R.string.test_error_not_installed) }
+            return
+        }
+        perform {
+            rpc("start_session", test)
+            mutableState.update { it.copy(launchPackage = test.packageName) }
+        }
+    }
+
+    fun launchIntent(packageName: String): Intent? =
+        getApplication<Application>().packageManager.getLaunchIntentForPackage(packageName)
+
+    fun onLaunched() = mutableState.update { it.copy(launchPackage = null, sessionPending = true) }
+
+    /** Al volver a TestBridge, o al reintentar si no habia conexion. */
+    fun onReturn() {
+        if (state.value.sessionPending) perform { finishSession() }
+    }
+
+    private suspend fun rpc(function: String, test: TestItem) {
+        val client = requireNotNull(supabase)
+        client.awaitSession()
+        client.postgrest.rpc(function, buildJsonObject { put("p_test_id", test.id) })
+    }
+
+    private fun perform(action: suspend () -> Unit) {
         if (state.value.working) return
         loadJob?.cancel()
-        mutableState.update { it.copy(working = true, error = null) }
+        mutableState.update { it.copy(working = true, error = null, notice = null) }
         actionJob = viewModelScope.launch {
             val error = try {
-                client.postgrest.rpc(function, buildJsonObject { put("p_test_id", test.id) })
+                action()
                 null
             } catch (e: CancellationException) {
                 throw e
@@ -158,7 +224,8 @@ class TestsViewModel(application: Application) : AndroidViewModel(application) {
             mutableState.update {
                 it.copy(
                     working = false,
-                    error = error ?: if (refreshed) null else R.string.test_error_refresh,
+                    // La accion pudo dejar su propio aviso, por ejemplo una sesion corta.
+                    error = error ?: it.error ?: if (refreshed) null else R.string.test_error_refresh,
                 )
             }
         }
@@ -171,6 +238,8 @@ class TestsViewModel(application: Application) : AndroidViewModel(application) {
             "test_full" in message -> R.string.test_error_full
             "limit_reached" in message -> R.string.test_error_limit
             "reservation_expired" in message -> R.string.test_error_expired
+            "already_today" in message -> R.string.session_already
+            "test_over" in message -> R.string.test_over
             "test_unavailable" in message || "already_taken" in message ->
                 R.string.test_error_unavailable
             else -> R.string.test_error_generic

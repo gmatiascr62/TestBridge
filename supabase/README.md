@@ -1,7 +1,8 @@
 # TestBridge — Supabase / Etapa A
 
 Etapa B: `confirm_adult.sql` agrega la confirmación de edad; `submit_app.sql`, la
-publicación de apps con su ícono; y `take_tests.sql`, la elección de pruebas.
+publicación de apps con su ícono; `take_tests.sql`, la elección
+de pruebas; y `daily_activity.sql`, la actividad diaria.
 
 La migración inicial crea ocho tablas: `profiles` (una cuenta, ambos roles),
 `apps`, `tests`, `test_links`, `test_assignments`, `check_ins`, `feedback`
@@ -20,6 +21,9 @@ y `balance_movements`.
   `take_test()` reserva un lugar por 24 horas, respetando los 15 lugares y el
   límite por nivel (5/10/20). `start_test()` inicia los 14 días. La app controla que
   la app a probar esté instalada, pero el servidor no puede verificarlo.
+- `start_session()` y `finish_session()` registran la actividad diaria con el
+  reloj del servidor: al menos 60 segundos, un registro por día UTC y una sola
+  sesión abierta por tester. Miden el tiempo fuera de TestBridge, no el uso real.
 - `submit_app()` publica una app propia: crea la app en revisión, su prueba
   pendiente de pago y el enlace, todo en una transacción. Antes, el cliente
   sube el ícono a su carpeta del bucket privado `testbridge-app-icons`.

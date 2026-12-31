@@ -24,8 +24,10 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -38,6 +40,16 @@ fun TestsScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(profileId) { viewModel.open(profileId) }
+    val context = LocalContext.current
+    LaunchedEffect(state.launchPackage) {
+        val intent = viewModel.launchIntent(state.launchPackage ?: return@LaunchedEffect)
+        viewModel.onLaunched()
+        intent?.let(context::startActivity)
+    }
+    LifecycleResumeEffect(viewModel) {
+        viewModel.onReturn()
+        onPauseOrDispose { }
+    }
     val selected = state.selected
     if (selected == null) {
         BackHandler(onBack = onBack)
@@ -52,6 +64,7 @@ fun TestsScreen(
 private fun TestList(state: TestsState, viewModel: TestsViewModel, onBack: () -> Unit) {
     // Por ejemplo, si la prueba elegida se lleno mientras se la miraba.
     state.error?.let { ErrorText(stringResource(it)) }
+    state.notice?.let { Message(stringResource(it)) }
     if (state.loadFailed) {
         ErrorText(stringResource(R.string.tests_failed))
         OutlinedButton(onClick = viewModel::load) { Text(stringResource(R.string.retry)) }
@@ -120,8 +133,7 @@ private fun TestDetail(test: TestItem, state: TestsState, viewModel: TestsViewMo
             }
         }
         is TestProgress.Reserved -> {
-            val until = progress.until.atZoneSameInstant(ZoneId.systemDefault())
-                .format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT))
+            val until = progress.until.toLocal(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT))
             Message(stringResource(R.string.test_reserved_help, until))
             Button(
                 onClick = {
@@ -141,12 +153,50 @@ private fun TestDetail(test: TestItem, state: TestsState, viewModel: TestsViewMo
                 Text(stringResource(R.string.test_start))
             }
         }
-        is TestProgress.Active -> Message(stringResource(R.string.test_active_help))
+        is TestProgress.Active -> DailyActivity(test, progress, state, viewModel)
         TestProgress.Finished -> Unit
     }
     if (state.working) CircularProgressIndicator()
+    state.notice?.let { Message(stringResource(it)) }
     state.error?.let { ErrorText(stringResource(it)) }
     OutlinedButton(onClick = viewModel::closeSelected, enabled = !state.working) {
         Text(stringResource(R.string.back))
     }
 }
+
+@Composable
+private fun DailyActivity(
+    test: TestItem,
+    progress: TestProgress.Active,
+    state: TestsState,
+    viewModel: TestsViewModel,
+) {
+    Text(
+        text = stringResource(R.string.session_days, progress.completedDays),
+        style = MaterialTheme.typography.titleMedium,
+    )
+    when {
+        progress.over -> Message(stringResource(R.string.test_over))
+        // Sin conexion al volver: el tiempo sigue contando en el servidor.
+        state.sessionPending -> {
+            Message(stringResource(R.string.session_pending))
+            Button(onClick = viewModel::onReturn, enabled = !state.working) {
+                Text(stringResource(R.string.session_register))
+            }
+        }
+        progress.doneToday -> {
+            val time = progress.nextDayAt.toLocal(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
+            Message(stringResource(R.string.session_done_today, time))
+        }
+        else -> {
+            Message(stringResource(R.string.session_help))
+            Button(onClick = { viewModel.tryNow(test) }, enabled = !state.working) {
+                Text(stringResource(R.string.session_try_now))
+            }
+        }
+    }
+    Message(stringResource(R.string.test_active_help))
+}
+
+private fun OffsetDateTime.toLocal(formatter: DateTimeFormatter): String =
+    atZoneSameInstant(ZoneId.systemDefault()).format(formatter)

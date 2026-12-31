@@ -633,4 +633,98 @@ set local role authenticated;
 select public.take_test('70000000-0000-0000-0000-000000000001');
 reset role;
 
+-- Actividad diaria. Usuario 8: prueba 1 activa desde hace 3 dias, prueba 2 reservada.
+update public.test_assignments set status = 'active', enrolled_at = now() - interval '14 days'
+where test_id = '70000000-0000-0000-0000-000000000003'
+  and tester_id = (select id from public.profiles where auth_user_id = '10000000-0000-0000-0000-000000000008');
+update public.tests set status = 'running' where id in (
+    '70000000-0000-0000-0000-000000000003', '70000000-0000-0000-0000-000000000004');
+update public.test_assignments set status = 'active', enrolled_at = now()
+where test_id = '70000000-0000-0000-0000-000000000004'
+  and tester_id = (select id from public.profiles where auth_user_id = '10000000-0000-0000-0000-000000000008');
+
+set local role anon;
+select pg_temp.expect_error('select public.' || f, 'permission denied for function ' || split_part(f, '(', 1))
+from unnest(array['finish_session()', 'start_session(''70000000-0000-0000-0000-000000000001'')']) f;
+reset role;
+
+-- Otro tester no puede abrir una sesion de una prueba ajena.
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000009', true);
+select pg_temp.expect_error('select public.start_session(''70000000-0000-0000-0000-000000000004'')', 'test_unavailable');
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000008', true);
+select pg_temp.expect_error('select public.start_session(''70000000-0000-0000-0000-000000000002'')', 'test_unavailable');
+select pg_temp.expect_error('select public.start_session(''70000000-0000-0000-0000-000000000003'')', 'test_over');
+select pg_temp.expect_error('select * from public.test_sessions', 'permission denied for table test_sessions');
+select pg_temp.expect_error('insert into public.check_ins(assignment_id, enrolled_on, activity_date, session_seconds)
+    values (gen_random_uuid(), current_date, current_date, 60)', 'permission denied for table check_ins');
+do $$
+begin
+    if public.finish_session() <> 'none' then raise exception 'FAIL: finished without session'; end if;
+    -- Abrir otra prueba reemplaza la sesion: nunca hay dos a la vez.
+    perform public.start_session('70000000-0000-0000-0000-000000000004');
+    perform public.start_session('70000000-0000-0000-0000-000000000001');
+end $$;
+reset role;
+do $$
+begin
+    if (select count(*) from public.test_sessions) <> 1 then raise exception 'FAIL: simultaneous sessions'; end if;
+end $$;
+update public.test_sessions set started_at = now() - interval '59 seconds';
+set local role authenticated;
+do $$
+begin
+    if public.finish_session() <> 'short' or public.finish_session() <> 'none'
+       or exists(select 1 from public.my_tests() where done_today or completed_days > 0)
+    then raise exception 'FAIL: short session'; end if;
+    perform public.start_session('70000000-0000-0000-0000-000000000001');
+end $$;
+reset role;
+update public.test_sessions set started_at = now() - interval '25 hours';
+set local role authenticated;
+do $$
+begin
+    if public.finish_session() <> 'expired' then raise exception 'FAIL: old session accepted'; end if;
+    perform public.start_session('70000000-0000-0000-0000-000000000001');
+end $$;
+reset role;
+-- Empezo antes de la medianoche UTC: cuenta para ese dia y no para hoy.
+update public.test_sessions
+set started_at = greatest(date_trunc('day', now() at time zone 'UTC') at time zone 'UTC' - interval '2 minutes',
+                          now() - interval '23 hours 59 minutes');
+set local role authenticated;
+do $$
+begin
+    if public.finish_session() <> 'recorded'
+       or not exists(select 1 from public.my_tests() where test_id = '70000000-0000-0000-0000-000000000001'
+                     and completed_days = 1 and not done_today and not is_over)
+    then raise exception 'FAIL: session across midnight'; end if;
+    perform public.start_session('70000000-0000-0000-0000-000000000001');
+end $$;
+reset role;
+-- Si el dia ya estaba registrado, no se duplica.
+update public.test_sessions
+set started_at = date_trunc('day', now() at time zone 'UTC') at time zone 'UTC' - interval '2 minutes'
+where now() - (date_trunc('day', now() at time zone 'UTC') at time zone 'UTC') < interval '23 hours 57 minutes';
+set local role authenticated;
+do $$
+begin
+    if public.finish_session() not in ('already', 'short') then raise exception 'FAIL: duplicated day'; end if;
+    if not exists(select 1 from public.my_tests() where test_id = '70000000-0000-0000-0000-000000000003' and is_over)
+       or exists(select 1 from public.my_tests() where next_day_at <= now() or next_day_at > now() + interval '24 hours')
+    then raise exception 'FAIL: test calendar'; end if;
+end $$;
+reset role;
+insert into public.check_ins(assignment_id, enrolled_on, activity_date, session_seconds, status, validated_at)
+select id, enrolled_on, (now() at time zone 'UTC')::date, 60, 'accepted', now() from public.test_assignments
+where test_id = '70000000-0000-0000-0000-000000000001' and status = 'active';
+set local role authenticated;
+select pg_temp.expect_error('select public.start_session(''70000000-0000-0000-0000-000000000001'')', 'already_today');
+do $$
+begin
+    if not exists(select 1 from public.my_tests() where completed_days = 2 and done_today)
+    then raise exception 'FAIL: day not shown as done'; end if;
+end $$;
+reset role;
+
 rollback;
