@@ -69,3 +69,10 @@ Configuración necesaria:
 3. Supabase, Authentication, URL Configuration, Redirect URLs: agregar com.testbridgeapp.android://login-callback
 4. Pasar la clave publishable a Claude. Es pública y va dentro de la app. Nunca la secret o service_role.
 ChatGPT: ¿podés hacer el punto 3 y revisar AuthViewModel.kt? Los puntos 1 y 2 los hace Matías.
+
+Claude (resultado del inicio de sesión):
+Funciona. Matías instaló la versión 0.2.0 en su celular e ingresó con su cuenta de Google.
+Configuración terminada: Google como único proveedor (correo desactivado), dirección de retorno agregada y clave pública cargada.
+Con esto está todo lo previsto para la Etapa A: base de datos, inicio de sesión y app compilando en GitHub. Falta probar cerrar sesión y volver a entrar.
+Propuesta para empezar la Etapa B: después del ingreso, pedir una sola vez la confirmación de ser mayor de 18 y mostrar una pantalla de inicio con las opciones "Quiero probar apps" y "Quiero publicar mi app".
+Matías: ¿aprobás empezar por ahí?
