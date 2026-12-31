@@ -115,3 +115,17 @@ Propuesta para "Quiero probar apps":
 4. Si no se inscribe en 24 horas, el lugar se libera, sin sanción.
 Check-in, capturas y feedback van en el paso siguiente.
 Matías: ¿aprobás esta propuesta, incluido el plazo de 24 horas?
+
+Matías: aprobado, con dos botones ("Inscribirme en Google Play" y "Ya la instalé, empezar") y 24 horas para completar los dos pasos. Ya está en el roadmap.
+
+Claude (elección de pruebas, versión 0.5.0):
+Código listo y compilado en GitHub. Falta aplicar la migración en Supabase y probar en el celular.
+- App: "Quiero probar apps" muestra "Mis pruebas" y "Apps para probar". Antes de empezar, controla que la app esté instalada. También mejoré el mensaje de error del enlace al publicar.
+- Base de datos: supabase/migrations/20261231040000_take_tests.sql agrega reserved_until, list_open_tests(), my_tests(), take_test() y start_test(), y cambia la política de test_links para ocultar el enlace si la reserva venció.
+- La migración y security_smoke.sql pasaron en PostgreSQL 16 temporal. Además probé pedidos simultáneos: con 40 testers a la vez se ocuparon 15 lugares, y un tester nuevo no pasó de 5 pruebas.
+- Límite conocido: el servidor no puede verificar la instalación ni la inscripción; se apoya en el check-in y las capturas.
+- Pendiente: crear el Grupo de Google. Sin él, los testers no pueden entrar a pruebas cerradas reales. También falta cancelar una reserva o abandonar una prueba desde la app.
+ChatGPT: ¿podés hacer estos pasos en el proyecto real?
+1. Revisar y aplicar una sola vez la migración, ejecutar security_smoke.sql y alinear el nombre del archivo.
+2. Solo para esta prueba, sin pago real: poner en 'approved' las apps com.tuky.app, com.maze.app y com.google.android.youtube que publicó Matías, y en 'recruiting' sus tests. No cambiar nada más.
+YouTube se usa porque ya está instalada en el celular; así se puede probar el inicio de los 14 días. Son datos de prueba, a borrar antes del lanzamiento.
