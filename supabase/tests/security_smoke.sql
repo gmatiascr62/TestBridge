@@ -411,4 +411,78 @@ begin
     then raise exception 'FAIL: missing RLS'; end if;
 end $$;
 
+-- Permisos del bucket real, cupo de publicacion y limite de cargas secuenciales.
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000003', true);
+do $$
+declare
+    icon text;
+    pkg text;
+    i integer;
+    changed_rows integer;
+begin
+    begin
+        update storage.objects set name = current_setting('testbridge.dev') || '/' || gen_random_uuid()::text || '.png'
+        where bucket_id = 'testbridge-app-icons' and name = current_setting('testbridge.icon');
+        get diagnostics changed_rows = row_count;
+        if changed_rows <> 0 then raise exception 'FAIL: client can overwrite icon metadata'; end if;
+    exception when insufficient_privilege then null;
+    end;
+    begin
+        delete from storage.objects
+        where bucket_id = 'testbridge-app-icons' and name = current_setting('testbridge.icon');
+        get diagnostics changed_rows = row_count;
+        if changed_rows <> 0 then raise exception 'FAIL: client can delete icon'; end if;
+    exception when insufficient_privilege then null;
+    end;
+    if not exists(select 1 from storage.objects where bucket_id = 'testbridge-app-icons'
+        and name = current_setting('testbridge.icon'))
+    then raise exception 'FAIL: original icon missing'; end if;
+
+    for i in 1..6 loop
+        icon := current_setting('testbridge.dev') || '/' || gen_random_uuid()::text || '.png';
+        pkg := 'example.limit' || i::text;
+        insert into storage.objects(bucket_id, name) values ('testbridge-app-icons', icon);
+        if i <= 5 then
+            perform public.submit_app('App', pkg, 'Texto', 'https://play.google.com/apps/testing/' || pkg, icon);
+        else
+            begin
+                perform public.submit_app('App', pkg, 'Texto', 'https://play.google.com/apps/testing/' || pkg, icon);
+                raise exception 'FAIL: pending app quota exceeded';
+            exception when invalid_parameter_value then
+                if sqlerrm <> 'too_many_pending' then raise; end if;
+            end;
+        end if;
+    end loop;
+    -- Ya hay siete iconos de esta cuenta; se alcanza el limite secuencial.
+    for i in 1..13 loop
+        insert into storage.objects(bucket_id, name)
+        values ('testbridge-app-icons', current_setting('testbridge.dev') || '/' || gen_random_uuid()::text || '.png');
+    end loop;
+    begin
+        insert into storage.objects(bucket_id, name)
+        values ('testbridge-app-icons', current_setting('testbridge.dev') || '/' || gen_random_uuid()::text || '.png');
+        raise exception 'FAIL: sequential icon quota exceeded';
+    exception when insufficient_privilege then null;
+    end;
+end $$;
+reset role;
+
+set local role anon;
+do $$
+begin
+    begin
+        if exists(select 1 from storage.objects where bucket_id = 'testbridge-app-icons')
+        then raise exception 'FAIL: anon can read icons'; end if;
+    exception when insufficient_privilege then null;
+    end;
+    begin
+        insert into storage.objects(bucket_id, name)
+        values ('testbridge-app-icons', current_setting('testbridge.dev') || '/' || gen_random_uuid()::text || '.png');
+        raise exception 'FAIL: anon can upload icon';
+    exception when insufficient_privilege then null;
+    end;
+end $$;
+reset role;
+
 rollback;
