@@ -695,8 +695,9 @@ set started_at = greatest(date_trunc('day', now() at time zone 'UTC') at time zo
 set local role authenticated;
 do $$
 begin
-    if public.finish_session() <> 'recorded'
-       or not exists(select 1 from public.my_tests() where test_id = '70000000-0000-0000-0000-000000000001'
+    if public.finish_session() <> 'recorded' then raise exception 'FAIL: session not recorded'; end if;
+    -- En otra instruccion, para que la consulta vea lo que se acaba de guardar.
+    if not exists(select 1 from public.my_tests() where test_id = '70000000-0000-0000-0000-000000000001'
                      and completed_days = 1 and not done_today and not is_over)
     then raise exception 'FAIL: session across midnight'; end if;
     perform public.start_session('70000000-0000-0000-0000-000000000001');
