@@ -51,8 +51,12 @@ fun SignedInContent(
             }
             if (state.failed) ErrorText(stringResource(R.string.adult_failed))
         }
-        ProfileState.Ready -> {
+        is ProfileState.Ready -> {
             var section by rememberSaveable { mutableStateOf<HomeSection?>(null) }
+            if (section == HomeSection.Publish) {
+                PublishScreen(profileId = state.profileId, onBack = { section = null })
+                return
+            }
             section?.let {
                 BackHandler { section = null }
                 Text(stringResource(it.title), style = MaterialTheme.typography.headlineSmall)

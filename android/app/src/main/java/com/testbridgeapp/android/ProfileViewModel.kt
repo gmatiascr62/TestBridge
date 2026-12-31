@@ -23,7 +23,7 @@ sealed interface ProfileState {
         val failed: Boolean = false,
     ) : ProfileState
     data object Blocked : ProfileState
-    data object Ready : ProfileState
+    data class Ready(val profileId: String) : ProfileState
 }
 
 class ProfileViewModel(application: Application) : AndroidViewModel(application) {
@@ -71,20 +71,20 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
         mutableState.value = ProfileState.NeedsAdultConfirmation(saving = true)
         launchRequest(onFailure = ProfileState.NeedsAdultConfirmation(failed = true)) {
             requireNotNull(supabase).postgrest.rpc("confirm_adult")
-            ProfileState.Ready
+            fetchProfile()
         }
     }
 
     // RLS devuelve unicamente el perfil de quien inicio sesion.
     private suspend fun fetchProfile(): ProfileState {
         val rows = requireNotNull(supabase).postgrest.from("profiles")
-            .select(Columns.list("status", "adult_confirmed_at"))
+            .select(Columns.list("id", "status", "adult_confirmed_at"))
             .data
         val profile = JSONArray(rows).getJSONObject(0)
         return when {
             profile.getString("status") != "active" -> ProfileState.Blocked
             profile.isNull("adult_confirmed_at") -> ProfileState.NeedsAdultConfirmation()
-            else -> ProfileState.Ready
+            else -> ProfileState.Ready(profile.getString("id"))
         }
     }
 

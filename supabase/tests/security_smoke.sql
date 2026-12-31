@@ -293,10 +293,118 @@ begin
     then raise exception 'FAIL: first confirmation date overwritten'; end if;
 end $$;
 
+-- Publicar una app: datos validos, icono propio y revision obligatoria.
+-- Usuario 3: desarrollador. Usuario 4: tercero. 5: sin edad confirmada.
+select set_config('testbridge.dev', (select id::text from public.profiles
+    where auth_user_id = '10000000-0000-0000-0000-000000000003'), true);
+select set_config('testbridge.icon', current_setting('testbridge.dev')
+    || '/50000000-0000-0000-0000-000000000001.png', true);
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000004', true);
+do $$
+begin
+    begin
+        insert into storage.objects(bucket_id, name)
+        values ('testbridge-app-icons', current_setting('testbridge.icon'));
+        raise exception 'FAIL: icon uploaded to another folder';
+    exception when insufficient_privilege then null;
+    end;
+end $$;
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000005', true);
+do $$
+begin
+    begin
+        insert into storage.objects(bucket_id, name) select 'testbridge-app-icons',
+            id::text || '/50000000-0000-0000-0000-000000000002.png' from public.profiles;
+        raise exception 'FAIL: unconfirmed profile can upload';
+    exception when insufficient_privilege then null;
+    end;
+    begin
+        perform public.submit_app('App', 'example.pending', 'Texto',
+            'https://play.google.com/apps/testing/example.pending', current_setting('testbridge.icon'));
+        raise exception 'FAIL: unconfirmed profile can submit';
+    exception when insufficient_privilege then null;
+    end;
+end $$;
+
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000003', true);
+insert into storage.objects(bucket_id, name)
+values ('testbridge-app-icons', current_setting('testbridge.icon'));
+do $$
+declare
+    icon text := current_setting('testbridge.icon');
+    good text := 'https://play.google.com/apps/testing/example.pending';
+    c record;
+begin
+    begin
+        insert into storage.objects(bucket_id, name)
+        values ('testbridge-screenshots', icon);
+        raise exception 'FAIL: client can write to screenshots';
+    exception when insufficient_privilege then null;
+    end;
+    for c in select * from (values
+        ('invalid_data', '  ', 'example.pending', 'Texto', good, icon),
+        ('invalid_data', 'App', 'example.pending', ' ', good, icon),
+        ('link_mismatch', 'App', 'example.pending', 'Texto', 'https://play.google.com/apps/testing/example.pending2', icon),
+        ('link_mismatch', 'App', 'example.pending', 'Texto', 'https://evil.invalid/apps/testing/example.pending', icon),
+        ('icon_missing', 'App', 'example.pending', 'Texto', good, null),
+        ('icon_missing', 'App', 'example.pending', 'Texto', good, 'otro/50000000-0000-0000-0000-000000000001.png')
+    ) as v(expected, app_name, package, description, link, icon) loop
+        begin
+            perform public.submit_app(c.app_name, c.package, c.description, c.link, c.icon);
+            raise exception 'FAIL: accepted invalid submission (%)', c.expected;
+        exception when invalid_parameter_value then
+            if sqlerrm <> c.expected then raise; end if;
+        end;
+    end loop;
+    begin
+        perform public.submit_app('App', 'invalido', 'Texto',
+            'https://play.google.com/apps/testing/invalido', icon);
+        raise exception 'FAIL: invalid package submitted';
+    exception when check_violation then null;
+    end;
+
+    perform public.submit_app(' App ', 'example.pending', 'Texto', good || '?hl=es', icon);
+    if not exists(select 1 from public.apps a join public.tests t on t.app_id = a.id
+            join public.test_links l on l.test_id = t.id
+            where a.package_name = 'example.pending' and a.name = 'App' and a.status = 'pending_review'
+              and a.icon_path = icon and t.status = 'pending_payment' and l.opt_in_url = good)
+    then raise exception 'FAIL: submission incomplete'; end if;
+    begin
+        perform public.submit_app('App', 'example.pending', 'Texto', good, icon);
+        raise exception 'FAIL: duplicate submission accepted';
+    exception when unique_violation then
+        if sqlerrm <> 'app_duplicate' then raise; end if;
+    end;
+end $$;
+
+-- Un tercero no ve la app ni su icono hasta que se aprueba.
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000004', true);
+do $$
+begin
+    if exists(select 1 from public.apps where package_name = 'example.pending')
+       or exists(select 1 from storage.objects where name = current_setting('testbridge.icon'))
+    then raise exception 'FAIL: pending app visible to third party'; end if;
+end $$;
+reset role;
+update public.apps set status = 'approved' where package_name = 'example.pending';
+set local role authenticated;
+do $$
+begin
+    if not exists(select 1 from public.apps where package_name = 'example.pending')
+       or not exists(select 1 from storage.objects where name = current_setting('testbridge.icon'))
+       or exists(select 1 from public.test_links l join public.tests t on t.id = l.test_id
+                 join public.apps a on a.id = t.app_id where a.package_name = 'example.pending')
+    then raise exception 'FAIL: approved app visibility'; end if;
+end $$;
+reset role;
+
 do $$
 begin
     if not exists(select 1 from storage.buckets where id = 'testbridge-screenshots' and not public)
-    then raise exception 'FAIL: screenshot bucket must be private'; end if;
+       or not exists(select 1 from storage.buckets where id = 'testbridge-app-icons' and not public)
+    then raise exception 'FAIL: buckets must be private'; end if;
     if (select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace
         where n.nspname = 'public' and c.relrowsecurity
           and c.relname in ('profiles','apps','tests','test_links','test_assignments','check_ins','feedback','balance_movements')) <> 8

@@ -1,6 +1,7 @@
 # TestBridge — Supabase / Etapa A
 
-`20261231000100_confirm_adult.sql` (Etapa B) agrega la confirmación de edad.
+Etapa B: `confirm_adult.sql` agrega la confirmación de edad y `submit_app.sql`,
+la publicación de apps con su ícono.
 
 La migración inicial crea ocho tablas: `profiles` (una cuenta, ambos roles),
 `apps`, `tests`, `test_links`, `test_assignments`, `check_ins`, `feedback`
@@ -15,7 +16,10 @@ y `balance_movements`.
 - Las capturas van al bucket privado `testbridge-screenshots`, por ahora
   sin políticas de acceso para clientes. Las URLs firmadas y los endpoints de
   subida se implementan en Etapa B.
-- `confirm_adult()` es la única escritura disponible para clientes: registra la
+- `submit_app()` publica una app propia: crea la app en revisión, su prueba
+  pendiente de pago y el enlace, todo en una transacción. Antes, el cliente
+  sube el ícono a su carpeta del bucket privado `testbridge-app-icons`.
+- `confirm_adult()` registra la
   fecha en que el propio usuario declara ser mayor de 18. No recibe datos y
   conserva la primera fecha. Es una declaración, no una verificación.
 - El saldo se calcula sumando `amount_usdt` del libro mayor del usuario.
