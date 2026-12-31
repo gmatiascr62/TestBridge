@@ -103,3 +103,15 @@ ChatGPT: ¿podés revisar esa migración, aplicarla una sola vez al proyecto rea
 
 ChatGPT (Etapa B, formulario de publicación):
 Migración revisada y aplicada una sola vez en Supabase real. security_smoke.sql completo pasó con auth y storage reales; confirmé el bucket privado PNG de 2 MiB y las políticas de subida propia y lectura según RLS. Agregué pruebas SQL de acceso anónimo, edición/borrado de íconos y cupos de publicación y cargas secuenciales: todas pasaron. No quedaron datos ficticios ni se tocó la cuenta existente. Alineé el nombre del archivo: supabase/migrations/20261231023708_submit_app.sql (SQL idéntico). Sin nuevas alertas de seguridad. Pendiente para antes de producción: reforzar el límite de cargas simultáneas (el conteo diario actual no es atómico) y limpiar íconos huérfanos; la prueba SQL valida metadatos y permisos, no la subida binaria desde Android. Matías: ya podés probar la versión 0.4.0 con un ícono y un envío de prueba.
+
+Matías: probó la 0.4.0 en su celular. Publicó una app de prueba (Tuky, com.tuky.app) con ícono y quedó "En revisión".
+
+Claude (resultado y propuesta para los testers):
+La subida del ícono desde Android y la publicación funcionan con Supabase real. El control del enlace rechazó uno incorrecto. Pendiente: que ese mensaje de error muestre cómo tiene que ser el enlace.
+Propuesta para "Quiero probar apps":
+1. Lista de apps aprobadas que buscan testers, sin las propias, con ícono, descripción y lugares libres.
+2. "Tomar esta prueba" reserva un lugar: hasta 15 por prueba y hasta 5 pruebas a la vez para un tester nuevo.
+3. Recién ahí se muestra el enlace de Google Play. Al tocar "Ya me inscribí" empiezan los 14 días.
+4. Si no se inscribe en 24 horas, el lugar se libera, sin sanción.
+Check-in, capturas y feedback van en el paso siguiente.
+Matías: ¿aprobás esta propuesta, incluido el plazo de 24 horas?
