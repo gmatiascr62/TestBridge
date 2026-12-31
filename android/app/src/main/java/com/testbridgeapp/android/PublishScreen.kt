@@ -1,21 +1,15 @@
 package com.testbridgeapp.android
 
-import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.annotation.StringRes
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -32,12 +26,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -152,7 +143,8 @@ private fun PublishForm(state: PublishState, viewModel: PublishViewModel) {
         keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         singleLine = false,
     )
-    state.formError?.let { ErrorText(stringResource(it)) }
+    // El mensaje del enlace muestra como deberia ser para ese identificador.
+    state.formError?.let { ErrorText(stringResource(it, packageName.trim())) }
     if (state.sending) {
         CircularProgressIndicator()
     } else {
@@ -184,17 +176,4 @@ private fun Field(
         keyboardOptions = keyboard,
         modifier = Modifier.fillMaxWidth(),
     )
-}
-
-@Composable
-private fun AppIcon(bitmap: Bitmap?, size: Dp) {
-    val modifier = Modifier
-        .size(size)
-        .clip(RoundedCornerShape(size / 5))
-    if (bitmap == null) {
-        Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant))
-    } else {
-        // Decorativo: el nombre de la app esta al lado.
-        Image(bitmap = bitmap.asImageBitmap(), contentDescription = null, modifier = modifier)
-    }
 }

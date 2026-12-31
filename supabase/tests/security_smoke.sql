@@ -485,4 +485,135 @@ begin
 end $$;
 reset role;
 
+-- Tomar y empezar pruebas. Usuario 7: desarrollador con 7 pruebas; 8 y 9: testers.
+insert into auth.users (id, email)
+select ('10000000-0000-0000-0000-0000000000' || lpad(n::text, 2, '0'))::uuid,
+       'user' || n || '@example.invalid' from generate_series(7, 9) n;
+update public.profiles set adult_confirmed_at = now() where auth_user_id in (
+    '10000000-0000-0000-0000-000000000007', '10000000-0000-0000-0000-000000000008',
+    '10000000-0000-0000-0000-000000000009');
+insert into public.apps(id, owner_id, name, package_name, status)
+select '60000000-0000-0000-0000-000000000001', id, 'Open', 'example.open', 'approved'
+from public.profiles where auth_user_id = '10000000-0000-0000-0000-000000000007';
+insert into public.tests(id, app_id, owner_id, status)
+select ('70000000-0000-0000-0000-00000000000' || n)::uuid, a.id, a.owner_id,
+       case when n = 7 then 'pending_payment' else 'recruiting' end
+from public.apps a cross join generate_series(1, 7) n
+where a.id = '60000000-0000-0000-0000-000000000001';
+insert into public.test_links(test_id, opt_in_url)
+select id, 'https://play.google.com/apps/testing/example.open'
+from public.tests where app_id = '60000000-0000-0000-0000-000000000001';
+
+create function pg_temp.expect_error(command text, expected text) returns void language plpgsql as $$
+begin
+    begin
+        execute command;
+    exception when others then
+        if sqlerrm <> expected then raise; end if;
+        return;
+    end;
+    raise exception 'FAIL: expected % from %', expected, command;
+end $$;
+grant execute on function pg_temp.expect_error(text, text) to anon, authenticated;
+
+set local role anon;
+select pg_temp.expect_error('select public.' || f, 'permission denied for function ' || split_part(f, '(', 1))
+from unnest(array['list_open_tests()', 'my_tests()',
+    'take_test(''70000000-0000-0000-0000-000000000001'')',
+    'start_test(''70000000-0000-0000-0000-000000000001'')']) f;
+reset role;
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000005', true);
+select pg_temp.expect_error('select public.take_test(''70000000-0000-0000-0000-000000000001'')', 'profile_not_allowed');
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000007', true);
+select pg_temp.expect_error('select public.take_test(''70000000-0000-0000-0000-000000000001'')', 'test_unavailable');
+do $$
+begin
+    if exists(select 1 from public.list_open_tests() where package_name = 'example.open')
+    then raise exception 'FAIL: own test offered'; end if;
+end $$;
+
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000008', true);
+select pg_temp.expect_error('select public.take_test(''70000000-0000-0000-0000-000000000007'')', 'test_unavailable');
+select pg_temp.expect_error('select public.start_test(''70000000-0000-0000-0000-000000000001'')', 'test_unavailable');
+do $$
+begin
+    if (select count(*) from public.list_open_tests() where package_name = 'example.open' and free_places = 15) <> 6
+       or exists(select 1 from public.test_links where test_id = '70000000-0000-0000-0000-000000000001')
+    then raise exception 'FAIL: open tests list'; end if;
+    -- Repetir el pedido no ocupa otro lugar.
+    perform public.take_test('70000000-0000-0000-0000-000000000001');
+    perform public.take_test('70000000-0000-0000-0000-000000000001');
+    if (select count(*) from public.my_tests() where status = 'reserved' and day_number is null
+            and opt_in_url is not null and reserved_until = now() + interval '24 hours') <> 1
+       or exists(select 1 from public.list_open_tests() where test_id = '70000000-0000-0000-0000-000000000001')
+    then raise exception 'FAIL: reservation'; end if;
+    for i in 2..5 loop
+        perform public.take_test(('70000000-0000-0000-0000-00000000000' || i)::uuid);
+    end loop;
+end $$;
+select pg_temp.expect_error('select public.take_test(''70000000-0000-0000-0000-000000000006'')', 'limit_reached');
+reset role;
+
+-- Al vencer, el lugar se libera, el enlace se oculta y se puede volver a tomar.
+update public.test_assignments set reserved_until = now() - interval '1 second'
+where test_id = '70000000-0000-0000-0000-000000000001';
+set local role authenticated;
+select pg_temp.expect_error('select public.start_test(''70000000-0000-0000-0000-000000000001'')', 'reservation_expired');
+do $$
+begin
+    if exists(select 1 from public.test_links where test_id = '70000000-0000-0000-0000-000000000001')
+       or (select count(*) from public.my_tests()) <> 4
+       or not exists(select 1 from public.list_open_tests()
+                     where test_id = '70000000-0000-0000-0000-000000000001' and free_places = 15)
+    then raise exception 'FAIL: expired reservation'; end if;
+    perform public.take_test('70000000-0000-0000-0000-000000000001');
+    perform public.start_test('70000000-0000-0000-0000-000000000001');
+    perform public.start_test('70000000-0000-0000-0000-000000000001');
+    if not exists(select 1 from public.my_tests() where test_id = '70000000-0000-0000-0000-000000000001'
+                  and status = 'active' and day_number = 1)
+       or (select status from public.tests where id = '70000000-0000-0000-0000-000000000001') <> 'running'
+    then raise exception 'FAIL: test not started'; end if;
+end $$;
+select pg_temp.expect_error('select public.take_test(''70000000-0000-0000-0000-000000000001'')', 'already_taken');
+reset role;
+
+-- Repetir "empezar" otro dia no reinicia la cuenta.
+update public.test_assignments set enrolled_at = now() - interval '3 days'
+where test_id = '70000000-0000-0000-0000-000000000001';
+set local role authenticated;
+do $$
+begin
+    perform public.start_test('70000000-0000-0000-0000-000000000001');
+    if (select day_number from public.my_tests() where status = 'active') <> 4
+    then raise exception 'FAIL: start date changed'; end if;
+end $$;
+reset role;
+
+-- Con 15 lugares ocupados no entra nadie mas; una reserva vencida deja lugar.
+insert into auth.users (id, email)
+select ('10000000-0000-0000-0000-0000000001' || lpad(n::text, 2, '0'))::uuid,
+       'filler' || n || '@example.invalid' from generate_series(1, 14) n;
+insert into public.test_assignments(test_id, developer_id, tester_id)
+select t.id, t.owner_id, p.id from public.tests t cross join public.profiles p
+join auth.users u on u.id = p.auth_user_id and u.email like 'filler%'
+where t.id = '70000000-0000-0000-0000-000000000001';
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000009', true);
+select pg_temp.expect_error('select public.take_test(''70000000-0000-0000-0000-000000000001'')', 'test_full');
+do $$
+begin
+    if exists(select 1 from public.list_open_tests() where test_id = '70000000-0000-0000-0000-000000000001')
+       or exists(select 1 from public.my_tests())
+    then raise exception 'FAIL: full test offered'; end if;
+end $$;
+reset role;
+update public.test_assignments set reserved_until = now()
+where test_id = '70000000-0000-0000-0000-000000000001'
+  and tester_id = (select id from public.profiles where auth_user_id = '10000000-0000-0000-0000-000000000101');
+set local role authenticated;
+select public.take_test('70000000-0000-0000-0000-000000000001');
+reset role;
+
 rollback;

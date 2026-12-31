@@ -27,7 +27,6 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.json.JSONArray
 
-private const val ICON_BUCKET = "testbridge-app-icons"
 private const val ICON_SIZE = 512
 private val PACKAGE_NAME = Regex("[A-Za-z][A-Za-z0-9_]*([.][A-Za-z][A-Za-z0-9_]*)+")
 
@@ -104,17 +103,8 @@ class PublishViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private suspend fun loadIcon(path: String) {
-        try {
-            val bytes = requireNotNull(supabase).storage.from(ICON_BUCKET).downloadAuthenticated(path)
-            val bitmap = withContext(Dispatchers.Default) {
-                BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-            } ?: return
-            mutableState.update { it.copy(icons = it.icons + (path to bitmap)) }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            // Sin icono, la lista sigue siendo util.
-        }
+        val bitmap = supabase?.downloadIcon(path) ?: return
+        mutableState.update { it.copy(icons = it.icons + (path to bitmap)) }
     }
 
     fun openForm() = mutableState.update { it.copy(formOpen = true, formError = null) }

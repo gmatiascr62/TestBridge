@@ -28,6 +28,7 @@ PASO 3: METODOLOGÍA [CERRADO]
 - Tester: inscrito 14 días seguidos, con actividad en al menos 12 días y mínimo 1 minuto por sesión.
 - Verificación: botón "Probar ahora", capturas en dos días sorpresa y dos feedbacks (intermedio y final). Es evidencia parcial.
 - Los testers eligen las apps.
+- Al tomar una prueba se reserva un lugar por 24 horas. El tester se inscribe en Google Play, instala la app y toca "Ya la instalé, empezar": ahí empiezan sus 14 días. TestBridge controla que la app esté instalada. Si vence el plazo, el lugar se libera sin sanción.
 - Niveles por pruebas simultáneas: nuevo 5, confiable 10 (tras 5 completadas), experimentado 20 (tras 15 completadas).
 - Para subir: 90% de cumplimiento sobre las últimas 20 pruebas. Si baja de 90%, pierde un nivel.
 - No cuenta en contra si la prueba se corta por culpa del desarrollador o de TestBridge.

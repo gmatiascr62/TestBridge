@@ -1,6 +1,5 @@
 package com.testbridgeapp.android
 
-import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,7 +9,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -53,16 +51,16 @@ fun SignedInContent(
         }
         is ProfileState.Ready -> {
             var section by rememberSaveable { mutableStateOf<HomeSection?>(null) }
-            if (section == HomeSection.Publish) {
-                PublishScreen(profileId = state.profileId, onBack = { section = null })
-                return
-            }
-            section?.let {
-                BackHandler { section = null }
-                Text(stringResource(it.title), style = MaterialTheme.typography.headlineSmall)
-                Message(stringResource(R.string.section_coming_soon))
-                OutlinedButton(onClick = { section = null }) { Text(stringResource(R.string.back)) }
-                return
+            when (section) {
+                HomeSection.Test -> {
+                    TestsScreen(profileId = state.profileId, onBack = { section = null })
+                    return
+                }
+                HomeSection.Publish -> {
+                    PublishScreen(profileId = state.profileId, onBack = { section = null })
+                    return
+                }
+                null -> Unit
             }
             HomeSection.entries.forEach { option ->
                 Card(onClick = { section = option }, modifier = Modifier.fillMaxWidth()) {
