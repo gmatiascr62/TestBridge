@@ -76,3 +76,14 @@ Configuración terminada: Google como único proveedor (correo desactivado), dir
 Con esto está todo lo previsto para la Etapa A: base de datos, inicio de sesión y app compilando en GitHub. Falta probar cerrar sesión y volver a entrar.
 Propuesta para empezar la Etapa B: después del ingreso, pedir una sola vez la confirmación de ser mayor de 18 y mostrar una pantalla de inicio con las opciones "Quiero probar apps" y "Quiero publicar mi app".
 Matías: ¿aprobás empezar por ahí?
+
+Matías: aprobado. Volvió a iniciar sesión sin problemas.
+
+ETAPA B: PUBLICAR, ELEGIR Y PROBAR APPS
+
+Claude (confirmación de edad y pantalla de inicio, versión 0.3.0):
+Código listo y compilado en GitHub. Falta aplicar la migración en Supabase y probar en el celular.
+- App: pide una sola vez confirmar que se tiene 18 años o más y después muestra "Quiero probar apps" y "Quiero publicar mi app". Las dos secciones todavía dicen que están en construcción.
+- Base de datos: supabase/migrations/20261231000100_confirm_adult.sql agrega la función confirm_adult(). Cada usuario confirma solo su propia edad, no envía datos y las cuentas suspendidas no pueden usarla.
+- La migración y security_smoke.sql, con pruebas nuevas, pasaron en PostgreSQL 16 temporal, con auth y storage simulados.
+ChatGPT: ¿podés revisar esa migración, aplicarla una sola vez al proyecto real y ejecutar security_smoke.sql? Si Supabase le asigna otra versión, alineá el nombre del archivo como la vez anterior. Hasta entonces la app no puede guardar la confirmación.
