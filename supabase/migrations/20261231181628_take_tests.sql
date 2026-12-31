@@ -18,6 +18,7 @@ alter policy test_links_read_participants on public.test_links
             select 1 from public.test_assignments ta
             join public.tests t on t.id = ta.test_id
             where t.status in ('recruiting', 'running') and ta.test_id = test_links.test_id
+              and testbridge_private.is_approved_app(t.app_id)
               and ta.tester_id = (select testbridge_private.current_profile_id())
               and (ta.status in ('active', 'submitted')
                    or (ta.status = 'reserved' and ta.reserved_until > now()))
@@ -128,7 +129,8 @@ begin
         raise exception 'profile_not_allowed' using errcode = '42501';
     end if;
     select * into v_test from public.tests where id = p_test_id for update;
-    if not found or v_test.status not in ('recruiting', 'running') then
+    if not found or v_test.status not in ('recruiting', 'running')
+       or not testbridge_private.is_approved_app(v_test.app_id) then
         raise exception 'test_unavailable' using errcode = '22023';
     end if;
     select * into v_current from public.test_assignments

@@ -556,6 +556,23 @@ end $$;
 select pg_temp.expect_error('select public.take_test(''70000000-0000-0000-0000-000000000006'')', 'limit_reached');
 reset role;
 
+-- Si una app deja de estar aprobada, no debe revelarse el enlace ni
+-- permitirse iniciar una reserva existente, aun si su test sigue abierto.
+update public.apps set status = 'archived' where id = '60000000-0000-0000-0000-000000000001';
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000008', true);
+select pg_temp.expect_error('select public.start_test(''70000000-0000-0000-0000-000000000001'')', 'test_unavailable');
+do $$
+begin
+    if exists(select 1 from public.test_links where test_id = '70000000-0000-0000-0000-000000000001')
+       or exists(select 1 from public.list_open_tests() where package_name = 'example.open')
+       or exists(select 1 from public.my_tests() where test_id = '70000000-0000-0000-0000-000000000001'
+                 and opt_in_url is not null)
+    then raise exception 'FAIL: unapproved app accessible'; end if;
+end $$;
+reset role;
+update public.apps set status = 'approved' where id = '60000000-0000-0000-0000-000000000001';
+
 -- Al vencer, el lugar se libera, el enlace se oculta y se puede volver a tomar.
 update public.test_assignments set reserved_until = now() - interval '1 second'
 where test_id = '70000000-0000-0000-0000-000000000001';
