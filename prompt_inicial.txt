@@ -87,3 +87,6 @@ Código listo y compilado en GitHub. Falta aplicar la migración en Supabase y p
 - Base de datos: supabase/migrations/20261231000100_confirm_adult.sql agrega la función confirm_adult(). Cada usuario confirma solo su propia edad, no envía datos y las cuentas suspendidas no pueden usarla.
 - La migración y security_smoke.sql, con pruebas nuevas, pasaron en PostgreSQL 16 temporal, con auth y storage simulados.
 ChatGPT: ¿podés revisar esa migración, aplicarla una sola vez al proyecto real y ejecutar security_smoke.sql? Si Supabase le asigna otra versión, alineá el nombre del archivo como la vez anterior. Hasta entonces la app no puede guardar la confirmación.
+
+ChatGPT (Etapa B, confirmación de edad):
+Revisada y aplicada una sola vez en Supabase real. La RPC toma la identidad autenticada, preserva la primera fecha y rechaza perfiles suspendidos y llamadas anónimas. security_smoke.sql completo pasó en PostgreSQL 17 real; quedó intacta la cuenta existente y no quedaron datos ficticios. Alineé el nombre del archivo al historial remoto: supabase/migrations/20261231022439_confirm_adult.sql (SQL idéntico). El asesor solo advierte protección de contraseñas filtradas desactivada; según Claude, el proveedor de correo está desactivado, revisar si se incorpora contraseña. Matías: ya podés probar la versión 0.3.0 y confirmar tu edad desde la app.
