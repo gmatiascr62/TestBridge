@@ -181,7 +181,10 @@ language sql stable security invoker set search_path = ''
 as $$
     select t.id, a.name, a.package_name, a.description, a.icon_path,
            ta.status, ta.reserved_until,
-           least(t.duration_days, (now() at time zone 'UTC')::date - ta.enrolled_on + 1),
+           -- least() ignora los nulos: sin el case, una reserva seria "dia 14".
+           case when ta.enrolled_on is not null then
+               least(t.duration_days, (now() at time zone 'UTC')::date - ta.enrolled_on + 1)
+           end,
            l.opt_in_url
     from public.test_assignments ta
     join public.tests t on t.id = ta.test_id
