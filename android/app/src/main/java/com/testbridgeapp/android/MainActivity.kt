@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +34,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 class MainActivity : ComponentActivity() {
 
     private val authViewModel: AuthViewModel by viewModels()
+    private val profileViewModel: ProfileViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,11 +47,20 @@ class MainActivity : ComponentActivity() {
                 colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme(),
             ) {
                 val state by authViewModel.state.collectAsStateWithLifecycle()
+                val profile by profileViewModel.state.collectAsStateWithLifecycle()
                 AuthScreen(
                     state = state,
                     onSignIn = authViewModel::signIn,
                     onSignOut = authViewModel::signOut,
-                )
+                ) { email ->
+                    SignedInContent(
+                        email = email,
+                        state = profile,
+                        onRetry = profileViewModel::load,
+                        onConfirmAdult = profileViewModel::confirmAdult,
+                        onSignOut = authViewModel::signOut,
+                    )
+                }
             }
         }
     }
@@ -64,11 +76,18 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun AuthScreen(state: AuthState, onSignIn: () -> Unit, onSignOut: () -> Unit) {
+private fun AuthScreen(
+    state: AuthState,
+    onSignIn: () -> Unit,
+    onSignOut: () -> Unit,
+    signedInContent: @Composable (email: String) -> Unit,
+) {
     Surface(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
+                .fillMaxSize()
                 .safeDrawingPadding()
+                .verticalScroll(rememberScrollState())
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -87,28 +106,28 @@ private fun AuthScreen(state: AuthState, onSignIn: () -> Unit, onSignOut: () -> 
                 is AuthState.SignedOut -> {
                     Message(stringResource(R.string.welcome_message))
                     Button(onClick = onSignIn) { Text(stringResource(R.string.sign_in_google)) }
-                    if (state.failed) {
-                        Text(
-                            text = stringResource(R.string.sign_in_failed),
-                            color = MaterialTheme.colorScheme.error,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
+                    if (state.failed) ErrorText(stringResource(R.string.sign_in_failed))
                 }
-                is AuthState.SignedIn -> {
-                    Message(stringResource(R.string.signed_in_as, state.email))
-                    OutlinedButton(onClick = onSignOut) { Text(stringResource(R.string.sign_out)) }
-                }
+                is AuthState.SignedIn -> signedInContent(state.email)
             }
         }
     }
 }
 
 @Composable
-private fun Message(text: String) {
+fun Message(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodyLarge,
+        textAlign = TextAlign.Center,
+    )
+}
+
+@Composable
+fun ErrorText(text: String) {
+    Text(
+        text = text,
+        color = MaterialTheme.colorScheme.error,
         textAlign = TextAlign.Center,
     )
 }

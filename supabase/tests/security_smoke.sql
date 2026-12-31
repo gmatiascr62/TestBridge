@@ -239,6 +239,60 @@ begin
 end $$;
 reset role;
 
+-- Cada usuario confirma solo su propia mayoria de edad.
+insert into auth.users (id, email) values
+    ('10000000-0000-0000-0000-000000000004', 'unconfirmed@example.invalid'),
+    ('10000000-0000-0000-0000-000000000005', 'untouched@example.invalid'),
+    ('10000000-0000-0000-0000-000000000006', 'suspended@example.invalid');
+update public.profiles set status = 'suspended'
+    where auth_user_id = '10000000-0000-0000-0000-000000000006';
+update public.profiles set adult_confirmed_at = '2026-01-01 00:00:00+00'
+    where auth_user_id = '10000000-0000-0000-0000-000000000003';
+
+set local role anon;
+do $$
+begin
+    begin
+        perform public.confirm_adult();
+        raise exception 'FAIL: anonymous can confirm age';
+    exception when insufficient_privilege then null;
+    end;
+end $$;
+reset role;
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000004', true);
+do $$
+begin
+    if exists(select 1 from public.apps) then raise exception 'FAIL: catalog visible before age confirmation'; end if;
+    perform public.confirm_adult();
+    if not exists(select 1 from public.profiles where adult_confirmed_at is not null)
+       or not exists(select 1 from public.apps)
+    then raise exception 'FAIL: age confirmation not applied'; end if;
+end $$;
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000003', true);
+select public.confirm_adult();
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000006', true);
+do $$
+begin
+    begin
+        perform public.confirm_adult();
+        raise exception 'FAIL: suspended profile can confirm age';
+    exception when insufficient_privilege then null;
+    end;
+end $$;
+reset role;
+
+do $$
+begin
+    if exists(select 1 from public.profiles where adult_confirmed_at is not null and auth_user_id in (
+           '10000000-0000-0000-0000-000000000005', '10000000-0000-0000-0000-000000000006'))
+    then raise exception 'FAIL: age confirmed for another profile'; end if;
+    if (select adult_confirmed_at from public.profiles
+        where auth_user_id = '10000000-0000-0000-0000-000000000003') <> '2026-01-01 00:00:00+00'
+    then raise exception 'FAIL: first confirmation date overwritten'; end if;
+end $$;
+
 do $$
 begin
     if not exists(select 1 from storage.buckets where id = 'testbridge-screenshots' and not public)

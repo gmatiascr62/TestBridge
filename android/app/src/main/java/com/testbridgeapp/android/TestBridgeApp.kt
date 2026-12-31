@@ -5,6 +5,7 @@ import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.FlowType
 import io.github.jan.supabase.createSupabaseClient
+import io.github.jan.supabase.postgrest.Postgrest
 
 const val LOGIN_SCHEME = "com.testbridgeapp.android"
 const val LOGIN_HOST = "login-callback"
@@ -23,6 +24,7 @@ class TestBridgeApp : Application() {
                 scheme = LOGIN_SCHEME
                 host = LOGIN_HOST
             }
+            install(Postgrest)
         }
     }
 }

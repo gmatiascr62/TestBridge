@@ -14,8 +14,8 @@ android {
         applicationId = "com.testbridgeapp.android"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
 
         // Datos publicos: la proteccion de los datos depende de RLS en Supabase.
         buildConfigField("String", "SUPABASE_URL", "\"${providers.gradleProperty("supabaseUrl").get()}\"")
@@ -50,5 +50,6 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.9.4")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.4")
     implementation("io.github.jan-tennert.supabase:auth-kt:3.2.4")
+    implementation("io.github.jan-tennert.supabase:postgrest-kt:3.2.4")
     implementation("io.ktor:ktor-client-okhttp:3.3.0")
 }

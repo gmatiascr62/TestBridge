@@ -1,5 +1,7 @@
 # TestBridge — Supabase / Etapa A
 
+`20261231000100_confirm_adult.sql` (Etapa B) agrega la confirmación de edad.
+
 La migración inicial crea ocho tablas: `profiles` (una cuenta, ambos roles),
 `apps`, `tests`, `test_links`, `test_assignments`, `check_ins`, `feedback`
 y `balance_movements`.
@@ -13,6 +15,9 @@ y `balance_movements`.
 - Las capturas van al bucket privado `testbridge-screenshots`, por ahora
   sin políticas de acceso para clientes. Las URLs firmadas y los endpoints de
   subida se implementan en Etapa B.
+- `confirm_adult()` es la única escritura disponible para clientes: registra la
+  fecha en que el propio usuario declara ser mayor de 18. No recibe datos y
+  conserva la primera fecha. Es una declaración, no una verificación.
 - El saldo se calcula sumando `amount_usdt` del libro mayor del usuario.
   No existe una columna de saldo editable. La recompensa es exactamente
   1 USDT (numeric), una sola vez por asignación aprobada. El libro mayor
@@ -38,8 +43,6 @@ identificadores y enlaces de Google Play.
 
 ## Pendiente de las etapas siguientes
 
-- Configurar Google OAuth y verificación de mayoría de edad. El trigger de alta
-  solo crea la identidad; no concede niveles ni confirma edad.
 - Endpoints de servidor con transacciones para asignaciones, cupos 5/10/20,
   niveles y reputación, estados y sustituciones. El servidor debe bloquear
   filas apropiadas para evitar exceder cupos en peticiones simultáneas.

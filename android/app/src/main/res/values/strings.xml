@@ -8,4 +8,16 @@
     <string name="session_offline">No pudimos renovar tu sesión. Se reintenta automáticamente.</string>
     <string name="signed_in_as">Sesión iniciada como\n%1$s</string>
     <string name="sign_out">Cerrar sesión</string>
+    <string name="retry">Reintentar</string>
+    <string name="back">Volver</string>
+    <string name="profile_load_failed">No pudimos cargar tu cuenta. Revisá tu conexión y probá de nuevo.</string>
+    <string name="profile_blocked">Tu cuenta no está habilitada para usar TestBridge.</string>
+    <string name="adult_message">TestBridge es solo para mayores de 18 años.</string>
+    <string name="adult_confirm">Confirmo que tengo 18 años o más</string>
+    <string name="adult_failed">No pudimos guardar tu confirmación. Probá de nuevo.</string>
+    <string name="home_test_title">Quiero probar apps</string>
+    <string name="home_test_description">Probá apps durante 14 días y ganá 1 USDT por cada prueba aprobada.</string>
+    <string name="home_publish_title">Quiero publicar mi app</string>
+    <string name="home_publish_description">Conseguí testers para la prueba cerrada de Google Play.</string>
+    <string name="section_coming_soon">Estamos construyendo esta sección.</string>
 </resources>
