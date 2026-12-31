@@ -141,3 +141,13 @@ ChatGPT: cuando Matías publique com.google.android.youtube, falta ponerla en 'a
 
 ChatGPT (piloto de selección de pruebas):
 Matías registró YouTube. Verifiqué en Supabase y habilité solo com.google.android.youtube (approved) y su test (recruiting), sin pago real ni cambios en otras apps. Las tres apps del piloto ya están habilitadas. Para probar como tester, ingresar con una cuenta distinta de la que publicó las apps.
+
+Matías: probó la elección de pruebas con una segunda cuenta. YouTube quedó en "Día 1 de 14", Tuky en "Lugar reservado" y Maze sigue disponible con 15 lugares.
+
+Claude (propuesta para la actividad diaria):
+1. En cada prueba activa, el botón "Probar ahora" abre la app a probar.
+2. Al volver a TestBridge después de 1 minuto o más, el día queda registrado. El servidor toma la hora de salida y de regreso; el celular no envía el tiempo.
+3. Se registra una vez por día. La pantalla muestra los días cumplidos (se necesitan 12 de 14) y a qué hora local empieza el próximo día (en Argentina, 21:00, porque se cuenta en UTC).
+Límite: mide el tiempo fuera de TestBridge, no el uso real de la app. Medirlo con exactitud exige el permiso especial "Acceso al uso", que muestra qué apps usa la persona. Propongo no pedirlo en la primera versión y apoyarnos en las capturas y el feedback.
+Capturas en días sorpresa y feedback van en los pasos siguientes.
+Matías: ¿aprobás esta propuesta, sin pedir ese permiso?
