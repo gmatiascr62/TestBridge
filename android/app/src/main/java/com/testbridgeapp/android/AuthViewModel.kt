@@ -34,6 +34,15 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
         auth?.let { auth ->
             viewModelScope.launch {
                 auth.sessionStatus.collect { status ->
+                    // Al pasar a segundo plano, la biblioteca vuelve a Initializing, y sin
+                    // conexion informa RefreshFailure. Con la sesion abierta se conserva la
+                    // pantalla: si no, se perderia lo que la persona estaba haciendo.
+                    val signedIn = state.value is AuthState.SignedIn
+                    if (signedIn && (status is SessionStatus.Initializing ||
+                            status is SessionStatus.RefreshFailure)
+                    ) {
+                        return@collect
+                    }
                     mutableState.value = when (status) {
                         is SessionStatus.Initializing -> AuthState.Loading
                         is SessionStatus.NotAuthenticated -> AuthState.SignedOut()

@@ -7,6 +7,7 @@ import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.core.graphics.scale
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Columns
@@ -28,6 +29,7 @@ import kotlinx.serialization.json.put
 import org.json.JSONArray
 
 private const val ICON_SIZE = 512
+private const val FORM_OWNER = "formOwner"
 private val PACKAGE_NAME = Regex("[A-Za-z][A-Za-z0-9_]*([.][A-Za-z][A-Za-z0-9_]*)+")
 
 data class MyApp(
@@ -49,7 +51,10 @@ data class PublishState(
     @param:StringRes val formError: Int? = null,
 )
 
-class PublishViewModel(application: Application) : AndroidViewModel(application) {
+class PublishViewModel(
+    application: Application,
+    private val savedState: SavedStateHandle,
+) : AndroidViewModel(application) {
 
     private val supabase = (application as TestBridgeApp).supabase
 
@@ -70,7 +75,8 @@ class PublishViewModel(application: Application) : AndroidViewModel(application)
             listOf(loadJob, iconJob, sendJob).forEach { it?.cancel() }
             profileId = newProfileId
             uploadedIconPath = null
-            mutableState.value = PublishState()
+            // Si Android cerro la app en segundo plano, se vuelve al formulario abierto.
+            mutableState.value = PublishState(formOpen = savedState.get<String>(FORM_OWNER) == newProfileId)
         }
         loadApps()
     }
@@ -107,12 +113,16 @@ class PublishViewModel(application: Application) : AndroidViewModel(application)
         mutableState.update { it.copy(icons = it.icons + (path to bitmap)) }
     }
 
-    fun openForm() = mutableState.update { it.copy(formOpen = true, formError = null) }
+    fun openForm() {
+        savedState[FORM_OWNER] = profileId
+        mutableState.update { it.copy(formOpen = true, formError = null) }
+    }
 
     fun closeForm() {
         if (state.value.sending) return
         iconJob?.cancel()
         uploadedIconPath = null
+        savedState[FORM_OWNER] = null
         mutableState.update { it.copy(formOpen = false, formIcon = null, formError = null) }
     }
 
@@ -172,6 +182,7 @@ class PublishViewModel(application: Application) : AndroidViewModel(application)
                     },
                 )
                 uploadedIconPath = null
+                savedState[FORM_OWNER] = null
                 mutableState.update { it.copy(sending = false, formOpen = false, formIcon = null) }
                 loadApps()
             } catch (e: CancellationException) {
