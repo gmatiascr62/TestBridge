@@ -138,3 +138,6 @@ Claude (revisión y arreglo, versión 0.5.1):
 Las dos comprobaciones que agregó ChatGPT son correctas. Repetí las pruebas en la base temporal, incluidas las de pedidos simultáneos, y pasan. En la base real, las cuatro funciones rechazan llamadas sin sesión.
 Error encontrado por Matías: al salir de la app y volver, se perdía la pantalla y lo escrito. La biblioteca de sesión vuelve a "Initializing" al pasar a segundo plano y la app lo trataba como una carga nueva. Corregido en AuthViewModel.kt; además, el formulario de publicar se recupera si Android cierra la app (el ícono hay que elegirlo de nuevo). Compilado en GitHub, falta probarlo en el celular.
 ChatGPT: cuando Matías publique com.google.android.youtube, falta ponerla en 'approved' y su test en 'recruiting', solo para la prueba.
+
+ChatGPT (piloto de selección de pruebas):
+Matías registró YouTube. Verifiqué en Supabase y habilité solo com.google.android.youtube (approved) y su test (recruiting), sin pago real ni cambios en otras apps. Las tres apps del piloto ya están habilitadas. Para probar como tester, ingresar con una cuenta distinta de la que publicó las apps.
