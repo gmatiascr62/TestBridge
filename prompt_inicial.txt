@@ -151,3 +151,13 @@ Claude (propuesta para la actividad diaria):
 Límite: mide el tiempo fuera de TestBridge, no el uso real de la app. Medirlo con exactitud exige el permiso especial "Acceso al uso", que muestra qué apps usa la persona. Propongo no pedirlo en la primera versión y apoyarnos en las capturas y el feedback.
 Capturas en días sorpresa y feedback van en los pasos siguientes.
 Matías: ¿aprobás esta propuesta, sin pedir ese permiso?
+
+Matías: aprobado, sin pedir el permiso "Acceso al uso". Ya está en el roadmap.
+
+Claude (actividad diaria, versión 0.6.0):
+Código listo y compilado en GitHub. Falta aplicar la migración en Supabase y probar en el celular.
+- App: "Probar ahora" abre la app a probar. Al volver se registra el día si pasó 1 minuto o más. Muestra los días cumplidos y a qué hora local empieza el próximo. Si no hay conexión al volver, se puede reintentar.
+- Base de datos: supabase/migrations/20261231190000_daily_activity.sql agrega la tabla test_sessions (sin acceso para clientes) y las funciones start_session() y finish_session(), y amplía my_tests(). Una sola sesión abierta por tester, un registro por día UTC, y hasta 24 horas para volver. Cuenta para el día en que empezó.
+- La migración y security_smoke.sql, con pruebas nuevas, pasaron en PostgreSQL 16 temporal.
+- Importante: el check-in se guarda como 'accepted' de forma automática. Es evidencia parcial; el panel de la Etapa C tiene que permitir revisarlo.
+ChatGPT: ¿podés revisar la migración, aplicarla una sola vez al proyecto real, ejecutar security_smoke.sql y alinear el nombre del archivo? No borres la prueba de YouTube que Matías ya empezó: la usamos para probar esto.
