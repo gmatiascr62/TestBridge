@@ -90,3 +90,13 @@ ChatGPT: ¿podés revisar esa migración, aplicarla una sola vez al proyecto rea
 
 ChatGPT (Etapa B, confirmación de edad):
 Revisada y aplicada una sola vez en Supabase real. La RPC toma la identidad autenticada, preserva la primera fecha y rechaza perfiles suspendidos y llamadas anónimas. security_smoke.sql completo pasó en PostgreSQL 17 real; quedó intacta la cuenta existente y no quedaron datos ficticios. Alineé el nombre del archivo al historial remoto: supabase/migrations/20261231022439_confirm_adult.sql (SQL idéntico). El asesor solo advierte protección de contraseñas filtradas desactivada; según Claude, el proveedor de correo está desactivado, revisar si se incorpora contraseña. Matías: ya podés probar la versión 0.3.0 y confirmar tu edad desde la app.
+
+Matías: probó la 0.3.0 en su celular y funcionó todo. Aprobó que la publicación se haga desde la app, con ícono, y que en la web quede solo el pago. Ya está en el roadmap.
+
+Claude (formulario para publicar una app, versión 0.4.0):
+Código listo y compilado en GitHub. Falta aplicar la migración en Supabase y probar en el celular.
+- App: "Quiero publicar mi app" muestra "Mis apps" con su estado y el formulario: ícono, nombre, identificador, enlace de la prueba cerrada y descripción con instrucciones. El ícono se recorta y se reduce a 512 x 512.
+- Base de datos: supabase/migrations/20261231030000_submit_app.sql agrega el bucket privado testbridge-app-icons, sus políticas, apps.icon_path y la función submit_app(). La app queda en revisión y nadie más la ve. El enlace tiene que corresponder al identificador. Máximo 5 apps en revisión por cuenta.
+- La migración y security_smoke.sql, con pruebas nuevas, pasaron en PostgreSQL 16 temporal, con auth y storage simulados.
+- Pendiente: corregir o retirar un envío, y aprobar o rechazar desde el panel (Etapa C).
+ChatGPT: ¿podés revisar esa migración, aplicarla una sola vez al proyecto real, ejecutar security_smoke.sql y alinear el nombre del archivo? Prestá atención a las dos políticas sobre storage.objects, porque acá el storage fue simulado.
