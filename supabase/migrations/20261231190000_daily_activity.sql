@@ -73,9 +73,15 @@ begin
     end if;
     select ta.* into v_assignment
       from public.test_assignments ta join public.tests t on t.id = ta.test_id
-     where ta.id = v_session.assignment_id and ta.status = 'active' and t.status = 'running';
+     where ta.id = v_session.assignment_id and ta.status = 'active' and t.status = 'running'
+       and testbridge_private.is_approved_app(t.app_id);
     if not found then
         return 'none';
+    end if;
+    -- Una sesion anterior a una nueva fecha de inscripcion no puede contar.
+    if (v_session.started_at at time zone 'UTC')::date < v_assignment.enrolled_on
+       or (v_session.started_at at time zone 'UTC')::date >= v_assignment.enrolled_on + 14 then
+        return 'expired';
     end if;
     -- Quien no vuelve enseguida a TestBridge no pierde el dia, con un limite.
     if v_session.started_at < now() - interval '24 hours' then

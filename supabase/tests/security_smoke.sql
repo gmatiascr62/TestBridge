@@ -614,7 +614,9 @@ select ('10000000-0000-0000-0000-0000000001' || lpad(n::text, 2, '0'))::uuid,
        'filler' || n || '@example.invalid' from generate_series(1, 14) n;
 insert into public.test_assignments(test_id, developer_id, tester_id)
 select t.id, t.owner_id, p.id from public.tests t cross join public.profiles p
-join auth.users u on u.id = p.auth_user_id and u.email like 'filler%'
+join auth.users u on u.id = p.auth_user_id
+    and u.id in (select ('10000000-0000-0000-0000-0000000001' || lpad(n::text, 2, '0'))::uuid
+                 from generate_series(1, 14) n)
 where t.id = '70000000-0000-0000-0000-000000000001';
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000009', true);
@@ -634,6 +636,8 @@ select public.take_test('70000000-0000-0000-0000-000000000001');
 reset role;
 
 -- Actividad diaria. Usuario 8: prueba 1 activa desde hace 3 dias, prueba 2 reservada.
+select set_config('testbridge.daily_tester', id::text, true)
+from public.profiles where auth_user_id = '10000000-0000-0000-0000-000000000008';
 update public.test_assignments set status = 'active', enrolled_at = now() - interval '14 days'
 where test_id = '70000000-0000-0000-0000-000000000003'
   and tester_id = (select id from public.profiles where auth_user_id = '10000000-0000-0000-0000-000000000008');
@@ -668,9 +672,38 @@ end $$;
 reset role;
 do $$
 begin
-    if (select count(*) from public.test_sessions) <> 1 then raise exception 'FAIL: simultaneous sessions'; end if;
+    if (select count(*) from public.test_sessions where tester_id = current_setting('testbridge.daily_tester')::uuid) <> 1 then raise exception 'FAIL: simultaneous sessions'; end if;
 end $$;
-update public.test_sessions set started_at = now() - interval '59 seconds';
+-- Una app que pierde la aprobacion no puede acreditar una sesion abierta.
+update public.apps set status = 'archived' where id = '60000000-0000-0000-0000-000000000001';
+update public.test_sessions set started_at = now() - interval '120 seconds' where tester_id = current_setting('testbridge.daily_tester')::uuid;
+set local role authenticated;
+do $$
+begin
+    if public.finish_session() <> 'none' then raise exception 'FAIL: unapproved app session recorded'; end if;
+    if public.finish_session() <> 'none' then raise exception 'FAIL: revoked session not consumed'; end if;
+end $$;
+reset role;
+do $$
+begin
+    if exists(select 1 from public.check_ins c join public.test_assignments ta on ta.id = c.assignment_id
+              where ta.tester_id = current_setting('testbridge.daily_tester')::uuid)
+    then raise exception 'FAIL: unapproved app wrote check-in'; end if;
+end $$;
+update public.apps set status = 'approved' where id = '60000000-0000-0000-0000-000000000001';
+set local role authenticated;
+select public.start_session('70000000-0000-0000-0000-000000000004');
+reset role;
+update public.test_sessions set started_at = least(now() - interval '60 seconds',
+                         (date_trunc('day', now() at time zone 'UTC') at time zone 'UTC') - interval '1 microsecond') where tester_id = current_setting('testbridge.daily_tester')::uuid;
+set local role authenticated;
+do $$
+begin
+    if public.finish_session() <> 'expired' then raise exception 'FAIL: pre-enrollment session'; end if;
+end $$;
+select public.start_session('70000000-0000-0000-0000-000000000001');
+reset role;
+update public.test_sessions set started_at = now() - interval '59 seconds' where tester_id = current_setting('testbridge.daily_tester')::uuid;
 set local role authenticated;
 do $$
 begin
@@ -680,7 +713,7 @@ begin
     perform public.start_session('70000000-0000-0000-0000-000000000001');
 end $$;
 reset role;
-update public.test_sessions set started_at = now() - interval '25 hours';
+update public.test_sessions set started_at = now() - interval '25 hours' where tester_id = current_setting('testbridge.daily_tester')::uuid;
 set local role authenticated;
 do $$
 begin
@@ -690,8 +723,9 @@ end $$;
 reset role;
 -- Empezo antes de la medianoche UTC: cuenta para ese dia y no para hoy.
 update public.test_sessions
-set started_at = greatest(date_trunc('day', now() at time zone 'UTC') at time zone 'UTC' - interval '2 minutes',
-                          now() - interval '23 hours 59 minutes');
+set started_at = least(now() - interval '60 seconds',
+                         (date_trunc('day', now() at time zone 'UTC') at time zone 'UTC') - interval '1 microsecond')
+where tester_id = current_setting('testbridge.daily_tester')::uuid;
 set local role authenticated;
 do $$
 begin
@@ -705,12 +739,13 @@ end $$;
 reset role;
 -- Si el dia ya estaba registrado, no se duplica.
 update public.test_sessions
-set started_at = date_trunc('day', now() at time zone 'UTC') at time zone 'UTC' - interval '2 minutes'
-where now() - (date_trunc('day', now() at time zone 'UTC') at time zone 'UTC') < interval '23 hours 57 minutes';
+set started_at = least(now() - interval '60 seconds',
+                         (date_trunc('day', now() at time zone 'UTC') at time zone 'UTC') - interval '1 microsecond')
+where tester_id = current_setting('testbridge.daily_tester')::uuid;
 set local role authenticated;
 do $$
 begin
-    if public.finish_session() not in ('already', 'short') then raise exception 'FAIL: duplicated day'; end if;
+    if public.finish_session() <> 'already' then raise exception 'FAIL: duplicated day'; end if;
     if not exists(select 1 from public.my_tests() where test_id = '70000000-0000-0000-0000-000000000003' and is_over)
        or exists(select 1 from public.my_tests() where next_day_at <= now() or next_day_at > now() + interval '24 hours')
     then raise exception 'FAIL: test calendar'; end if;

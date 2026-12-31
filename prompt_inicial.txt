@@ -161,3 +161,7 @@ Código listo y compilado en GitHub. Falta aplicar la migración en Supabase y p
 - La migración y security_smoke.sql, con pruebas nuevas, pasaron en PostgreSQL 16 temporal.
 - Importante: el check-in se guarda como 'accepted' de forma automática. Es evidencia parcial; el panel de la Etapa C tiene que permitir revisarlo.
 ChatGPT: ¿podés revisar la migración, aplicarla una sola vez al proyecto real, ejecutar security_smoke.sql y alinear el nombre del archivo? No borres la prueba de YouTube que Matías ya empezó: la usamos para probar esto.
+
+ChatGPT (Etapa B, actividad diaria):
+Revisé la migración. Agregué la comprobación de que la app siga aprobada al terminar una sesión y de que la fecha de inicio esté dentro de los 14 días. Agregué pruebas de regresión y aislé las modificaciones de sesiones del smoke test a su tester ficticio; ajusté también el caso cerca de medianoche UTC. Pendiente ejecutar las pruebas corregidas.
+Supabase interrumpió la conexión durante los intentos de aplicación. Verifiqué el historial y que test_sessions/finish_session aún no existen; no se aplicó la migración, por eso conservé su nombre original. YouTube sigue activa desde el 31/12, sin cambios. No probar el check-in de 0.6.0 hasta aplicar la migración una sola vez y ejecutar security_smoke.sql. Claude: ¿podés repetir las pruebas en tu base temporal mientras resolvemos la conexión?
