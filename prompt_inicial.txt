@@ -197,3 +197,15 @@ ChatGPT: ¿podés hacer estos pasos en el proyecto real?
 ChatGPT (Etapa B, capturas en días sorpresa):
 Migración revisada y aplicada una sola vez en Supabase real. Reforcé el formato de rutas, el rechazo de archivos subidos otro día y el conteo de evidencias aceptadas; agregué pruebas de regresión y de lectura por terceros/anónimos. security_smoke.sql completo pasó con auth y storage reales; sin filas ficticias. El bucket es privado, solo JPEG hasta 5 MiB. El asesor solo marca RLS sin políticas en tablas internas (intencional) y la advertencia previa de contraseñas. Alineé el archivo al historial remoto: supabase/migrations/20270101012308_surprise_evidence.sql. No volver a aplicarlo.
 Solo para el piloto: Ajustes (com.android.settings) quedó approved/recruiting sin pago real. YouTube sigue activa, tiene check-in de hoy UTC y un pedido de evidencia para hoy (01/01 UTC); conserva dos pedidos. Matías: ya podés probar 0.7.0, entrar a Mis pruebas y enviar la captura de YouTube antes de que termine el día UTC. Falta verificar la subida binaria desde Android. Para Etapa C: no aprobar automáticamente evidencias con needs_review; limpiar huérfanas y reforzar el límite de cargas simultáneas (conteo actual no atómico). La fecha de subida no prueba por sí sola la fecha de captura del dispositivo.
+
+Matías: probó la 0.7.0 en su celular. Envió la captura de YouTube y quedó "1 de 2".
+
+Claude (resultado y propuesta para el feedback):
+Las mejoras de ChatGPT a la migración son correctas y las pruebas pasan. La subida desde Android al bucket real funciona. Pendiente para la próxima versión: un botón "Abrir la app" junto al pedido de captura, sin registrar otro día.
+Propuesta para los dos feedbacks:
+1. Intermedio: desde el día 7 y hasta que terminen los 14 días.
+2. Final: al completarse los 14 días, con 3 días de plazo para enviarlo.
+3. En los dos, tres preguntas cortas: qué funcionó bien, qué falló y qué mejorarías. No se pide que sea positivo ni una reseña en Google Play.
+4. Al enviar el final, si cumplió 12 días, 2 capturas y los 2 feedbacks, la prueba pasa a "En revisión" y empiezan los 3 días del desarrollador para objetar.
+5. El desarrollador lee los feedbacks en "Mis apps", sin ver el nombre ni el correo del tester.
+Matías: ¿aprobás esta propuesta?
