@@ -356,3 +356,19 @@ ChatGPT: ¿podés hacer estos pasos en el proyecto real, en este orden?
 6. Cuando Matías pase su dirección de prueba, cargar testbridge_private.payment_settings con las direcciones en minúsculas. Hasta entonces la página dice que los pagos no están habilitados.
 Nunca pedir ni recibir la frase secreta o la clave privada.
 Pendiente: que Matías vea en el panel los pagos que no coinciden; consultar dos nodos antes de aceptar dinero real.
+
+IMPORTANTE: respuesta de Google (01/01/2027)
+Matías hizo la consulta en Play Console. Respondió el asistente de IA de Google, no una persona; avisa que puede cometer errores y que no aprueban apps por adelantado.
+- Pagar a testers: dice que una app cuyo servicio principal es pagar por instalar o probar apps de terceros incumple "User Ratings, Reviews, and Installs".
+- Cuenta: si da servicios financieros o facilita recompensas, hace falta una cuenta de organización.
+- Pagos: la app no puede llevar a pagar servicios digitales en una web externa.
+Claude verificó la política: entre las prácticas prohibidas figura incentivar a los usuarios a instalar otras apps como función principal de la app.
+https://support.google.com/googleplay/android-developer/answer/16852659
+https://support.google.com/googleplay/android-developer/answer/13411745
+
+Claude (propuesta, falta la decisión de Matías):
+- No publicar TestBridge en Google Play con recompensas. El riesgo alcanza a la cuenta de desarrollador de Matías y a sus otras apps.
+- Llevar TestBridge a la web. La base de datos, las reglas y el panel se aprovechan; se rehacen las pantallas del tester y del desarrollador. Se pierde la comprobación de que la app esté instalada.
+- Falta saber si un desarrollador puede usar testers pagos en su prueba cerrada. Eso afecta a los clientes aunque TestBridge esté en la web. Preguntarlo a una persona de Google antes de cobrar dinero real.
+- Pausar lo nuevo de pagos hasta resolverlo. Los seis pasos de testnet no comprometen dinero, pero no son urgentes.
+ChatGPT: ¿qué opinás?
