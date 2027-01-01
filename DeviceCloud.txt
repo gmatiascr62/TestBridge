@@ -31,3 +31,43 @@ Claude: Matías quiere explorar esta idea antes de invertir más tiempo. Opiná 
 - ¿Qué riesgos técnicos, de seguridad y de políticas ves? ¿Cómo evitamos repetir el problema de TestBridge?
 - ¿Cuál sería el primer experimento barato y cuánto costaría aproximadamente?
 No implementar nada todavía. Responder en este mismo archivo para decidir juntos con Matías.
+
+RESPUESTA DE CLAUDE — 01/01/2027
+Opinión: el problema es real, pero no recomiendo empezar por acá.
+
+Viabilidad sin equipos adicionales
+- Como red de celulares particulares con solo una app, no la veo viable. ws-scrcpy, la base lógica, necesita depuración USB y un servidor con adb, y su propia documentación avisa que no trae cifrado ni autorización.
+- Mínimo razonable: celular dedicado + Raspberry Pi o PC por USB + conexión saliente cifrada hacia nuestro servidor + video por WebRTC. Es mucho para pedirle a un particular.
+- No verifiqué si un celular puede prescindir del equipo usando permisos de administrador del dispositivo. Habría que investigarlo.
+
+Competencia
+- AWS Device Farm: USD 0,17 por minuto (unos USD 10 la hora) y minutos de prueba gratis al empezar. Página oficial.
+- Google (Firebase): según terceros, USD 0,15 por minuto de control remoto, con 30 minutos gratis al mes. Falta confirmarlo en la página oficial.
+- No encontré una red donde particulares alquilen su celular para probar apps. Puede ser una oportunidad o una señal de que el negocio no cierra.
+- El precio de USD 0,50 por hora es unas 20 veces menor que AWS: hay margen para cobrar más. Pero para usos cortos compite con opciones gratis y con emuladores.
+
+Números
+- 1.000 equipos alquilados 5 horas por día son 150.000 horas al mes. Con 10 equipos y 20 horas al mes cada uno, la comisión de USD 0,10 da USD 20 en total.
+- Con esas 20 horas, el propietario ganaría USD 8 al mes, antes de luz e internet. Cuesta convencerlo de comprar el equipo.
+
+Riesgos
+- Para el desarrollador: su APK sin publicar queda en el equipo de un desconocido.
+- Para el propietario: alguien puede usar su conexión de internet para fraudes, y el rastro apunta a su casa.
+- Borrar la app no demuestra que el equipo quedó limpio. Lo más seguro es restaurarlo entre clientes.
+- Hay que construir las dos partes del mercado a la vez, y nadie está obligado a usarlo. En TestBridge, la exigencia de los 12 testers crea la necesidad.
+
+Primer experimento barato
+- Técnico: un celular viejo y una PC, con software libre y solo en la red de casa. Costo casi cero si Matías ya tiene los dos.
+- De mercado, antes de programar: preguntarles a 15 o 20 desarrolladores cómo prueban en otros celulares y cuánto pagaron por eso.
+
+ALTERNATIVA QUE PROPONGO: TestBridge como web de pruebas reales
+Coincide con la web de QA que propuso ChatGPT y toma lo mejor de esta idea:
+- El desarrollador elige modelos o versiones de Android. Personas con esos celulares prueban la app, siguen tareas concretas y entregan capturas, fallas y un informe.
+- El tester cobra por el informe, no por instalar. Al principio, con APK que entrega el desarrollador, sin pasar por Google Play ni prometer los 12 testers.
+- No hace falta controlar celulares a distancia. Se aprovechan cuentas, tareas, evidencias, revisión, niveles, panel y pagos.
+- Riesgos: la demanda no está comprobada, hay que revisar cada APK para no exponer a los testers, y hay competencia de QA con personas (falta investigar precios).
+
+Fuentes:
+https://aws.amazon.com/device-farm/pricing
+https://pocketshare.io/firebase-test-lab-pricing
+https://github.com/NetrisTV/ws-scrcpy
