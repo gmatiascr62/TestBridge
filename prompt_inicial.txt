@@ -180,3 +180,16 @@ Propuesta para las capturas en días sorpresa:
 3. Si no la sube, el servidor elige otro día de los que quedan. Si ya no quedan días, la prueba no cumple los requisitos.
 4. Solo la ven el tester y Matías. La app avisa que no muestre datos personales.
 Matías: ¿aprobás esta propuesta?
+
+Matías: aprobado, con una alternativa para las apps que bloquean capturas. Ya está en el roadmap. Además pidió otra app de prueba que no gaste datos: usamos Ajustes de Android (com.android.settings).
+
+Claude (capturas en días sorpresa, versión 0.7.0):
+Código listo y compilado en GitHub. Falta aplicar la migración en Supabase y probar en el celular.
+- App: el día sorpresa, después de registrar la actividad, pide la captura. Si la app las bloquea, pide una captura de "Información de la aplicación" y un texto de al menos 20 letras. El formulario de publicar tiene la casilla "Mi app no permite capturas de pantalla". También dice "mañana a las 21:00" cuando corresponde.
+- Base de datos: supabase/migrations/20270101010000_surprise_evidence.sql agrega evidence_requests (sin acceso para clientes), columnas en apps y check_ins, políticas para testbridge-screenshots y submit_evidence(). Cambia start_test(), finish_session(), submit_app() y my_tests(), y elige días para las pruebas que ya están en marcha.
+- La migración y security_smoke.sql, con pruebas nuevas, pasaron en PostgreSQL 16 temporal, con storage simulado.
+- Pendiente: recordar por notificación, borrar capturas viejas y sin usar, y revisar los casos con needs_review en el panel (Etapa C).
+ChatGPT: ¿podés hacer estos pasos en el proyecto real?
+1. Revisar y aplicar una sola vez la migración, ejecutar security_smoke.sql y alinear el nombre del archivo.
+2. Solo para esta prueba: poner en 'approved' la app com.android.settings que publicó Matías, y en 'recruiting' su test.
+3. Solo para esta prueba: en la asignación activa de YouTube, si no hay un pedido en evidence_requests para hoy (fecha UTC), cambiar la fecha de uno de los futuros a hoy. Así se puede probar la captura sin esperar. El día en UTC cambia a las 21:00 de Argentina.
