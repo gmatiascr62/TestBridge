@@ -31,8 +31,19 @@ alter table public.test_assignments add column objected_at timestamptz;
 create function testbridge_private.needs_manual_review(p_assignment uuid)
 returns boolean language sql stable security definer set search_path = ''
 as $$
-    select exists (select 1 from public.check_ins
-                   where assignment_id = p_assignment and needs_review)
+    -- Revalidar al aprobar: se pudo invalidar una evidencia despues del envio.
+    select not exists (
+        select 1 from public.test_assignments ta
+        join public.tests t on t.id = ta.test_id
+        where ta.id = p_assignment and t.status in ('running', 'completed')
+          and testbridge_private.is_approved_app(t.app_id)
+    )
+    or exists (select 1 from public.check_ins
+               where assignment_id = p_assignment and needs_review)
+    or not (select count(*) >= 12 and count(*) filter (where screenshot_path is not null) >= 2
+            from public.check_ins where assignment_id = p_assignment and status = 'accepted')
+    or (select count(*) from public.feedback
+        where assignment_id = p_assignment and kind in ('intermediate', 'final')) <> 2
 $$;
 
 create function testbridge_private.review_test(
@@ -122,7 +133,10 @@ begin
        and not testbridge_private.needs_manual_review(id);
     update public.test_assignments
        set status = 'abandoned', ended_at = now(), end_reason = 'tester'
-     where status = 'active' and testbridge_private.final_deadline_passed(enrolled_at);
+     where status = 'active' and testbridge_private.final_deadline_passed(enrolled_at)
+       -- No atribuir abandono al tester si se retiro la app o se cancelo la prueba.
+       and exists (select 1 from public.tests t where t.id = test_assignments.test_id
+                   and t.status = 'running' and testbridge_private.is_approved_app(t.app_id));
 end
 $$;
 
@@ -137,6 +151,8 @@ language sql stable security definer set search_path = ''
 as $$
     select ta.id, ta.number,
            case when ta.status = 'active' and testbridge_private.final_deadline_passed(ta.enrolled_at)
+                    and exists(select 1 from public.tests t where t.id = ta.test_id
+                        and t.status = 'running' and testbridge_private.is_approved_app(t.app_id))
                 then 'abandoned' else ta.status end,
            least(14, (now() at time zone 'UTC')::date - ta.enrolled_on + 1),
            (select count(*)::integer from public.check_ins c
@@ -151,7 +167,8 @@ as $$
     from (select a.*, (row_number() over (order by a.created_at, a.id))::integer as number
           from public.test_assignments a
           join public.tests t on t.id = a.test_id
-          where t.app_id = p_app_id and t.owner_id = testbridge_private.current_profile_id()) ta
+          where t.app_id = p_app_id and t.owner_id = testbridge_private.current_profile_id()
+            and testbridge_private.can_participate()) ta
     left join public.objections o on o.assignment_id = ta.id
     where ta.enrolled_at is not null
     order by ta.number
@@ -190,6 +207,7 @@ as $$
     select t.id, a.name, a.package_name, a.description, a.icon_path,
            -- Sin feedback final dentro del plazo, la prueba quedo sin completar.
            case when ta.status = 'active' and testbridge_private.final_deadline_passed(ta.enrolled_at)
+                    and t.status = 'running' and testbridge_private.is_approved_app(t.app_id)
                 then 'abandoned' else ta.status end,
            ta.reserved_until,
            -- least() ignora los nulos: sin el case, una reserva seria "dia 14".

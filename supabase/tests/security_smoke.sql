@@ -1030,19 +1030,31 @@ begin
     then raise exception 'FAIL: overdue test keeps its place'; end if;
 end $$;
 
--- Revision del desarrollador. Cuatro pruebas terminadas del usuario 9, desarrollador 7.
+-- Revision del desarrollador. Cinco pruebas terminadas del usuario 9, desarrollador 7.
 delete from public.feedback where assignment_id = '80000000-0000-0000-0000-000000000001';
 delete from public.test_assignments where id = '80000000-0000-0000-0000-000000000001';
 insert into public.test_assignments(id, test_id, developer_id, tester_id, status, enrolled_at, submitted_at)
 select ('90000000-0000-0000-0000-00000000000' || n)::uuid, t.id, t.owner_id, p.id, 'submitted',
        now() - interval '18 days', now() - interval '71 hours'
-from generate_series(2, 5) n
+from generate_series(2, 6) n
 join public.tests t on t.id = ('70000000-0000-0000-0000-00000000000' || n)::uuid
 cross join public.profiles p where p.auth_user_id = '10000000-0000-0000-0000-000000000009';
--- La 3 tiene evidencia alternativa sin aviso del desarrollador: decide una persona.
-insert into public.check_ins(assignment_id, enrolled_on, activity_date, session_seconds, status, validated_at, needs_review)
-select id, enrolled_on, enrolled_on, 60, 'accepted', now(), true
-from public.test_assignments where id = '90000000-0000-0000-0000-000000000003';
+-- Todas cumplen al enviar; la 3 esta marcada y en la 6 se invalida un dia despues.
+update public.tests set status = 'running' where id in (
+    '70000000-0000-0000-0000-000000000002', '70000000-0000-0000-0000-000000000006');
+insert into public.check_ins(assignment_id, enrolled_on, activity_date, session_seconds,
+                             screenshot_path, status, validated_at, needs_review)
+select id, enrolled_on, enrolled_on + n, 60,
+       case when n in (1, 2) then id::text || '/' || n || '.jpg' end,
+       'accepted', now(), id = '90000000-0000-0000-0000-000000000003' and n = 1
+from public.test_assignments cross join generate_series(0, 11) n
+where id in (select ('90000000-0000-0000-0000-00000000000' || n)::uuid from generate_series(2, 6) n);
+insert into public.feedback(assignment_id, kind, worked, failed, improve)
+select id, k, 'Respuesta ficticia para la prueba de seguridad.', 'Nada', 'Prueba de feedback completo.'
+from public.test_assignments cross join unnest(array['intermediate','final']) k
+where id in (select ('90000000-0000-0000-0000-00000000000' || n)::uuid from generate_series(2, 6) n);
+update public.check_ins set status = 'rejected'
+where assignment_id = '90000000-0000-0000-0000-000000000006' and activity_date = enrolled_on;
 
 set local role anon;
 select pg_temp.expect_error('select public.' || f, 'permission denied for function ' || split_part(f, '(', 1))
@@ -1080,8 +1092,8 @@ from generate_series(2, 4) n;
 do $$
 begin
     if (select string_agg(status, ',' order by assignment_id) from public.app_testers('60000000-0000-0000-0000-000000000001')
-        where assignment_id::text like '9%') <> 'approved,submitted,submitted,submitted'
-       or (select count(*) from public.app_testers('60000000-0000-0000-0000-000000000001') where can_review) <> 1
+        where assignment_id::text like '9%') <> 'approved,submitted,submitted,submitted,submitted'
+       or (select count(*) from public.app_testers('60000000-0000-0000-0000-000000000001') where can_review) <> 2
     then raise exception 'FAIL: developer review'; end if;
 end $$;
 -- El tester ve el motivo y responde una sola vez.
@@ -1103,6 +1115,18 @@ begin
 end $$;
 reset role;
 
+-- El acceso privilegiado al avance tambien exige que la cuenta siga activa.
+update public.profiles set status = 'suspended' where auth_user_id = '10000000-0000-0000-0000-000000000007';
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000007', true);
+do $$
+begin
+    if exists(select 1 from public.app_testers('60000000-0000-0000-0000-000000000001'))
+    then raise exception 'FAIL: suspended developer can list testers'; end if;
+end $$;
+reset role;
+update public.profiles set status = 'active' where auth_user_id = '10000000-0000-0000-0000-000000000007';
+
 -- A los 3 dias se aprueba solo lo que nadie objeto ni quedo marcado.
 update public.test_assignments set submitted_at = now() - interval '72 hours'
 where id::text like '90000000-%' and status = 'submitted' and developer_accepted_at is null;
@@ -1115,15 +1139,22 @@ where id = '90000000-0000-0000-0000-000000000003';
 update public.test_assignments set enrolled_at = now() - interval '408 hours'
 where test_id = '70000000-0000-0000-0000-000000000004'
   and tester_id = current_setting('testbridge.daily_tester')::uuid;
+-- Un test cancelado no debe terminar como abandono imputable al tester.
+update public.test_assignments set enrolled_at = now() - interval '408 hours'
+where test_id = '70000000-0000-0000-0000-000000000003'
+  and tester_id = current_setting('testbridge.daily_tester')::uuid;
+update public.tests set status = 'cancelled' where id = '70000000-0000-0000-0000-000000000003';
 select testbridge_private.close_assignments();
 do $$
 begin
     if (select string_agg(status, ',' order by id) from public.test_assignments where id::text like '90000000-%')
-       <> 'approved,submitted,submitted,approved'
+       <> 'approved,submitted,submitted,approved,submitted'
        or not exists(select 1 from public.test_assignments where test_id = '70000000-0000-0000-0000-000000000004'
                      and tester_id = current_setting('testbridge.daily_tester')::uuid
                      and status = 'abandoned' and end_reason = 'tester')
        or exists(select 1 from public.balance_movements where assignment_id::text like '90000000-%')
+       or not exists(select 1 from public.test_assignments where test_id = '70000000-0000-0000-0000-000000000003'
+                     and tester_id = current_setting('testbridge.daily_tester')::uuid and status = 'active')
     then raise exception 'FAIL: automatic closing'; end if;
 end $$;
 
