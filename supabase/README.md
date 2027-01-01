@@ -3,7 +3,8 @@
 Etapa B: `confirm_adult.sql` agrega la confirmación de edad; `submit_app.sql`, la
 publicación de apps con su ícono; `take_tests.sql`, la elección
 de pruebas; `daily_activity.sql`, la actividad diaria; y
-`surprise_evidence.sql`, las capturas en días sorpresa.
+`surprise_evidence.sql`, las capturas en días sorpresa; y `feedback.sql`, los dos
+feedbacks y el cierre de la prueba.
 
 La migración inicial crea ocho tablas: `profiles` (una cuenta, ambos roles),
 `apps`, `tests`, `test_links`, `test_assignments`, `check_ins`, `feedback`
@@ -17,6 +18,10 @@ y `balance_movements`.
   escrituras tras verificar identidad y autorización en cada operación.
 - Las capturas van al bucket privado `testbridge-screenshots`. El tester solo puede
   subir una el día que se le pide y ver las suyas; el desarrollador no las ve.
+- `submit_feedback()` recibe el intermedio (días 7 a 14) y el final (hasta 3 días
+  después de completar 14 días). El final exige los requisitos y pasa la prueba a
+  `submitted`; no acredita pagos. `app_feedback()` se lo muestra al desarrollador
+  sin identificar al tester. `tests/pilot_feedback.sql` es solo para el piloto.
 - Al empezar, el servidor elige dos días sorpresa (`evidence_requests`, sin acceso
   para clientes) y reemplaza los que vencen. `submit_evidence()` recibe la captura o,
   si la app las bloquea, la alternativa con texto; si el desarrollador no lo había

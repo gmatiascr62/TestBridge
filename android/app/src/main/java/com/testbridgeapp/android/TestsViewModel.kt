@@ -43,8 +43,14 @@ sealed interface TestProgress {
         val evidenceDue: Boolean,
         val evidenceCount: Int,
         val blocksScreenshots: Boolean,
+        val intermediateSent: Boolean,
+        val intermediateOpen: Boolean,
+        val requirementsMet: Boolean,
+        val finalOpen: Boolean,
+        val finalFrom: OffsetDateTime,
+        val finalUntil: OffsetDateTime,
     ) : TestProgress
-    data object Finished : TestProgress
+    data class Finished(val status: String) : TestProgress
 }
 
 data class TestItem(
@@ -155,8 +161,14 @@ class TestsViewModel(application: Application) : AndroidViewModel(application) {
                     evidenceDue = row.getBoolean("evidence_due"),
                     evidenceCount = row.getInt("evidence_count"),
                     blocksScreenshots = row.getBoolean("blocks_screenshots"),
+                    intermediateSent = row.getBoolean("intermediate_sent"),
+                    intermediateOpen = row.getBoolean("intermediate_open"),
+                    requirementsMet = row.getBoolean("requirements_met"),
+                    finalOpen = row.getBoolean("final_open"),
+                    finalFrom = OffsetDateTime.parse(row.getString("final_from")),
+                    finalUntil = OffsetDateTime.parse(row.getString("final_until")),
                 )
-                else -> TestProgress.Finished
+                else -> TestProgress.Finished(row.getString("status"))
             }
         }
         val open = parse(client.postgrest.rpc("list_open_tests").data) { row ->
@@ -238,6 +250,30 @@ class TestsViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** [kind] es "intermediate" o "final". */
+    fun sendFeedback(test: TestItem, kind: String, worked: String, failed: String, improve: String) {
+        val answers = listOf(worked, failed, improve).map { it.trim() }
+        if (answers.any { it.isEmpty() } || answers.sumOf { it.length } < 60) {
+            mutableState.update { it.copy(error = R.string.feedback_error_short) }
+            return
+        }
+        perform {
+            val client = requireNotNull(supabase)
+            client.awaitSession()
+            client.postgrest.rpc(
+                "submit_feedback",
+                buildJsonObject {
+                    put("p_test_id", test.id)
+                    put("p_kind", kind)
+                    put("p_worked", answers[0])
+                    put("p_failed", answers[1])
+                    put("p_improve", answers[2])
+                },
+            )
+            mutableState.update { it.copy(notice = R.string.feedback_sent) }
+        }
+    }
+
     private fun Bitmap.toJpeg(): ByteArray = ByteArrayOutputStream().use {
         compress(Bitmap.CompressFormat.JPEG, 85, it)
         it.toByteArray()
@@ -249,6 +285,8 @@ class TestsViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun showSettingsError() = mutableState.update { it.copy(error = R.string.evidence_error_settings) }
+
+    fun showNotInstalled() = mutableState.update { it.copy(error = R.string.test_error_not_installed) }
 
     fun showLinkError() = mutableState.update { it.copy(error = R.string.test_error_link) }
 
@@ -329,6 +367,9 @@ class TestsViewModel(application: Application) : AndroidViewModel(application) {
             "test_full" in message -> R.string.test_error_full
             "limit_reached" in message -> R.string.test_error_limit
             "reservation_expired" in message -> R.string.test_error_expired
+            "feedback_closed" in message -> R.string.feedback_error_closed
+            "feedback_short" in message -> R.string.feedback_error_short
+            "requirements_missing" in message -> R.string.feedback_requirements_missing
             "evidence_closed" in message -> R.string.evidence_error_closed
             "already_today" in message -> R.string.session_already
             "test_over" in message -> R.string.test_over

@@ -123,9 +123,9 @@ select a.id, a.enrolled_on, a.enrolled_on + d.n, 60,
 from public.test_assignments a cross join generate_series(0, 11) as d(n)
 where a.id = '40000000-0000-0000-0000-000000000001';
 
-insert into public.feedback(assignment_id, kind, body) values
-    ('40000000-0000-0000-0000-000000000001', 'intermediate', 'Fixture midway'),
-    ('40000000-0000-0000-0000-000000000001', 'final', 'Fixture final');
+insert into public.feedback(assignment_id, kind, worked, failed, improve) values
+    ('40000000-0000-0000-0000-000000000001', 'intermediate', 'Bien', 'Nada', 'Nada'),
+    ('40000000-0000-0000-0000-000000000001', 'final', 'Bien', 'Nada', 'Nada');
 
 set local role service_role;
 insert into public.balance_movements(profile_id, assignment_id, amount_usdt)
@@ -921,5 +921,113 @@ begin
     then raise exception 'FAIL: declared app sent to review'; end if;
 end $$;
 reset role;
+
+-- Feedback. Usuario 9 en la prueba 5, con fechas corridas para simular el avance.
+insert into public.test_assignments(id, test_id, developer_id, tester_id, status, enrolled_at)
+select '80000000-0000-0000-0000-000000000001', t.id, t.owner_id, p.id, 'active', now() - interval '5 days'
+from public.tests t cross join public.profiles p
+where t.id = '70000000-0000-0000-0000-000000000005'
+  and p.auth_user_id = '10000000-0000-0000-0000-000000000009';
+update public.tests set status = 'running' where id = '70000000-0000-0000-0000-000000000005';
+create function pg_temp.send(kind text, answer text) returns text language sql as $$
+    select format('select public.submit_feedback(%L, %L, %L, %L, %L)',
+        '70000000-0000-0000-0000-000000000005', kind, answer, 'Nada', 'Nada')
+$$;
+grant execute on function pg_temp.send(text, text) to anon, authenticated;
+select set_config('testbridge.answer', 'El menu es claro y la app abre rapido en mi celular, sin cortes.', true);
+
+set local role anon;
+select pg_temp.expect_error(pg_temp.send('final', 'x'), 'permission denied for function submit_feedback');
+select pg_temp.expect_error('select public.app_feedback(''60000000-0000-0000-0000-000000000001'')',
+    'permission denied for function app_feedback');
+reset role;
+-- Dia 6: todavia no corresponde ninguno.
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000009', true);
+select pg_temp.expect_error(pg_temp.send(k, current_setting('testbridge.answer')), 'feedback_closed')
+from unnest(array['intermediate', 'final', 'otro']) k;
+reset role;
+-- Dia 7: se abre el intermedio, una sola vez.
+update public.test_assignments set enrolled_at = now() - interval '6 days'
+where id = '80000000-0000-0000-0000-000000000001';
+set local role authenticated;
+select pg_temp.expect_error(pg_temp.send('intermediate', 'Bien'), 'feedback_short');
+select pg_temp.expect_error(pg_temp.send('intermediate', repeat('x', 1501)), 'feedback_short');
+select pg_temp.expect_error(pg_temp.send('intermediate', null), 'feedback_short');
+do $$
+begin
+    if not exists(select 1 from public.my_tests() where intermediate_open and not intermediate_sent and not final_open)
+    then raise exception 'FAIL: intermediate not open'; end if;
+    execute pg_temp.send('intermediate', current_setting('testbridge.answer'));
+end $$;
+select pg_temp.expect_error(pg_temp.send('intermediate', current_setting('testbridge.answer')), 'feedback_closed');
+reset role;
+-- 14 dias cumplidos pero sin los requisitos: no se puede enviar el final.
+update public.test_assignments set enrolled_at = now() - interval '337 hours'
+where id = '80000000-0000-0000-0000-000000000001';
+insert into public.check_ins(assignment_id, enrolled_on, activity_date, session_seconds,
+    screenshot_path, status, validated_at)
+select id, enrolled_on, enrolled_on + n, 60,
+    case when n in (1, 2) then id::text || '/' || n || '.jpg' end, 'accepted', now()
+from public.test_assignments cross join generate_series(0, 10) n
+where id = '80000000-0000-0000-0000-000000000001';
+set local role authenticated;
+select pg_temp.expect_error(pg_temp.send('final', current_setting('testbridge.answer')), 'requirements_missing');
+reset role;
+insert into public.check_ins(assignment_id, enrolled_on, activity_date, session_seconds, status, validated_at)
+select id, enrolled_on, enrolled_on + 11, 60, 'accepted', now()
+from public.test_assignments where id = '80000000-0000-0000-0000-000000000001';
+set local role authenticated;
+do $$
+begin
+    if not exists(select 1 from public.my_tests() where final_open and requirements_met and is_over)
+    then raise exception 'FAIL: final not open'; end if;
+    execute pg_temp.send('final', current_setting('testbridge.answer'));
+end $$;
+do $$
+begin
+    if not exists(select 1 from public.my_tests() where status = 'submitted' and not final_open)
+       or exists(select 1 from public.app_feedback('60000000-0000-0000-0000-000000000001'))
+       or exists(select 1 from public.balance_movements)
+    then raise exception 'FAIL: final feedback'; end if;
+end $$;
+select pg_temp.expect_error(pg_temp.send('final', current_setting('testbridge.answer')), 'feedback_closed');
+-- El desarrollador lee los dos, sin datos del tester. Otro desarrollador no.
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000007', true);
+do $$
+begin
+    if (select count(*) from public.app_feedback('60000000-0000-0000-0000-000000000001')) <> 2
+       or exists(select 1 from public.profiles p join public.test_assignments ta on ta.tester_id = p.id)
+    then raise exception 'FAIL: developer feedback'; end if;
+end $$;
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000003', true);
+do $$
+begin
+    if exists(select 1 from public.app_feedback('60000000-0000-0000-0000-000000000001'))
+    then raise exception 'FAIL: feedback leaked to another developer'; end if;
+end $$;
+reset role;
+-- Sin el final a tiempo: no completada, no acepta envios y libera el lugar.
+delete from public.feedback where assignment_id = '80000000-0000-0000-0000-000000000001' and kind = 'final';
+delete from public.check_ins where assignment_id = '80000000-0000-0000-0000-000000000001';
+update public.test_assignments set status = 'active', submitted_at = null, enrolled_at = now() - interval '408 hours'
+where id = '80000000-0000-0000-0000-000000000001';
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000009', true);
+select pg_temp.expect_error(pg_temp.send('final', current_setting('testbridge.answer')), 'feedback_closed');
+do $$
+begin
+    if not exists(select 1 from public.my_tests() where status = 'abandoned')
+    then raise exception 'FAIL: overdue test still active'; end if;
+end $$;
+reset role;
+do $$
+begin
+    if testbridge_private.taken_places('70000000-0000-0000-0000-000000000005') <> (
+        select count(*) from public.test_assignments where test_id = '70000000-0000-0000-0000-000000000005'
+          and id <> '80000000-0000-0000-0000-000000000001' and (status = 'active'
+              or (status = 'reserved' and reserved_until > now())))
+    then raise exception 'FAIL: overdue test keeps its place'; end if;
+end $$;
 
 rollback;

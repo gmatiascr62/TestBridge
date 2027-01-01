@@ -44,28 +44,37 @@ fun PublishScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(profileId) { viewModel.open(profileId) }
-    if (state.formOpen) {
+    val feedbackApp = state.feedbackApp
+    if (feedbackApp != null) {
+        BackHandler(onBack = viewModel::closeFeedback)
+        FeedbackList(feedbackApp, state, viewModel)
+    } else if (state.formOpen) {
         BackHandler(onBack = viewModel::closeForm)
         PublishForm(state, viewModel)
     } else {
         BackHandler(onBack = onBack)
-        MyApps(state, onRetry = viewModel::loadApps, onNew = viewModel::openForm, onBack = onBack)
+        MyApps(state, viewModel, onBack)
     }
 }
 
 @Composable
-private fun MyApps(state: PublishState, onRetry: () -> Unit, onNew: () -> Unit, onBack: () -> Unit) {
+private fun MyApps(state: PublishState, viewModel: PublishViewModel, onBack: () -> Unit) {
     Text(stringResource(R.string.my_apps), style = MaterialTheme.typography.headlineSmall)
     if (state.loadFailed) {
         ErrorText(stringResource(R.string.my_apps_failed))
-        OutlinedButton(onClick = onRetry) { Text(stringResource(R.string.retry)) }
+        OutlinedButton(onClick = viewModel::loadApps) { Text(stringResource(R.string.retry)) }
     } else if (state.apps == null) {
         CircularProgressIndicator()
     } else if (state.apps.isEmpty()) {
         Message(stringResource(R.string.my_apps_empty))
     }
     state.apps?.forEach { app ->
-        Card(modifier = Modifier.fillMaxWidth()) {
+        // Solo las aprobadas pueden tener testers.
+        Card(
+            onClick = { viewModel.openFeedback(app) },
+            enabled = app.status == "approved",
+            modifier = Modifier.fillMaxWidth(),
+        ) {
             Row(
                 modifier = Modifier.padding(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -80,12 +89,62 @@ private fun MyApps(state: PublishState, onRetry: () -> Unit, onNew: () -> Unit, 
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                     )
+                    if (app.status == "approved") {
+                        Text(
+                            text = stringResource(R.string.app_feedback_open),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
                 }
             }
         }
     }
-    Button(onClick = onNew) { Text(stringResource(R.string.publish_new)) }
+    Button(onClick = viewModel::openForm) { Text(stringResource(R.string.publish_new)) }
     OutlinedButton(onClick = onBack) { Text(stringResource(R.string.back)) }
+}
+
+@Composable
+private fun FeedbackList(app: MyApp, state: PublishState, viewModel: PublishViewModel) {
+    AppIcon(app.iconPath?.let { state.icons[it] }, 96.dp)
+    Text(app.name, style = MaterialTheme.typography.headlineSmall)
+    Text(stringResource(R.string.app_feedback_title), style = MaterialTheme.typography.titleLarge)
+    if (state.feedbackFailed) {
+        ErrorText(stringResource(R.string.app_feedback_failed))
+        OutlinedButton(onClick = { viewModel.openFeedback(app) }) { Text(stringResource(R.string.retry)) }
+    } else if (state.feedback == null) {
+        CircularProgressIndicator()
+    } else if (state.feedback.isEmpty()) {
+        Message(stringResource(R.string.app_feedback_empty))
+    }
+    state.feedback?.forEach { item ->
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = stringResource(
+                        if (item.isFinal) R.string.app_feedback_final else R.string.app_feedback_intermediate,
+                        item.testerNumber,
+                    ),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                listOf(
+                    R.string.feedback_worked to item.worked,
+                    R.string.feedback_failed to item.failed,
+                    R.string.feedback_improve to item.improve,
+                ).forEach { (question, answer) ->
+                    Text(
+                        text = stringResource(question),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(answer)
+                }
+            }
+        }
+    }
+    OutlinedButton(onClick = viewModel::closeFeedback) { Text(stringResource(R.string.back)) }
 }
 
 @StringRes

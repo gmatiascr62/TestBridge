@@ -38,11 +38,24 @@ data class MyApp(
     val iconPath: String?,
 )
 
+data class AppFeedback(
+    val testerNumber: Int,
+    val isFinal: Boolean,
+    val worked: String,
+    val failed: String,
+    val improve: String,
+)
+
 data class PublishState(
     /** Es null mientras no se haya cargado. */
     val apps: List<MyApp>? = null,
     val loadFailed: Boolean = false,
     val icons: Map<String, Bitmap> = emptyMap(),
+    /** App cuyo feedback se esta mirando. */
+    val feedbackApp: MyApp? = null,
+    /** Es null mientras no se haya cargado. */
+    val feedback: List<AppFeedback>? = null,
+    val feedbackFailed: Boolean = false,
     val formOpen: Boolean = false,
     val formIcon: Bitmap? = null,
     val sending: Boolean = false,
@@ -63,6 +76,7 @@ class PublishViewModel(
     private var loadJob: Job? = null
     private var iconJob: Job? = null
     private var sendJob: Job? = null
+    private var feedbackJob: Job? = null
 
     // Se conserva entre reintentos para no subir dos veces el mismo icono.
     private var uploadedIconPath: String? = null
@@ -70,7 +84,7 @@ class PublishViewModel(
     /** Si cambio la cuenta, descarta lo que habia de la anterior. */
     fun open(newProfileId: String) {
         if (newProfileId != profileId) {
-            listOf(loadJob, iconJob, sendJob).forEach { it?.cancel() }
+            listOf(loadJob, iconJob, sendJob, feedbackJob).forEach { it?.cancel() }
             profileId = newProfileId
             uploadedIconPath = null
             // Si Android cerro la app en segundo plano, se vuelve al formulario abierto.
@@ -110,6 +124,44 @@ class PublishViewModel(
     private suspend fun loadIcon(path: String) {
         val bitmap = supabase?.downloadIcon(path) ?: return
         mutableState.update { it.copy(icons = it.icons + (path to bitmap)) }
+    }
+
+    fun openFeedback(app: MyApp) {
+        val client = supabase ?: return
+        feedbackJob?.cancel()
+        mutableState.update { it.copy(feedbackApp = app, feedback = null, feedbackFailed = false) }
+        feedbackJob = viewModelScope.launch {
+            try {
+                client.awaitSession()
+                val rows = client.postgrest
+                    .rpc("app_feedback", buildJsonObject { put("p_app_id", app.id) })
+                    .data
+                mutableState.update { it.copy(feedback = parseFeedback(rows)) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                mutableState.update { it.copy(feedbackFailed = true) }
+            }
+        }
+    }
+
+    fun closeFeedback() {
+        feedbackJob?.cancel()
+        mutableState.update { it.copy(feedbackApp = null, feedback = null, feedbackFailed = false) }
+    }
+
+    private fun parseFeedback(rows: String): List<AppFeedback> {
+        val array = JSONArray(rows)
+        return List(array.length()) { index ->
+            val row = array.getJSONObject(index)
+            AppFeedback(
+                testerNumber = row.getInt("tester_number"),
+                isFinal = row.getString("kind") == "final",
+                worked = row.getString("worked"),
+                failed = row.getString("failed"),
+                improve = row.getString("improve"),
+            )
+        }
     }
 
     fun openForm() {

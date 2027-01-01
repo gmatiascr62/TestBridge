@@ -8,6 +8,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -35,6 +37,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -125,7 +128,14 @@ private fun progressText(progress: TestProgress): String = when (progress) {
         pluralStringResource(R.plurals.test_free_places, progress.freePlaces, progress.freePlaces)
     is TestProgress.Reserved -> stringResource(R.string.test_reserved)
     is TestProgress.Active -> stringResource(R.string.test_day, progress.day)
-    TestProgress.Finished -> stringResource(R.string.test_finished)
+    is TestProgress.Finished -> stringResource(
+        when (progress.status) {
+            "submitted" -> R.string.test_status_submitted
+            "approved" -> R.string.test_status_approved
+            "rejected" -> R.string.test_status_rejected
+            else -> R.string.test_status_incomplete
+        },
+    )
 }
 
 @Composable
@@ -168,7 +178,11 @@ private fun TestDetail(test: TestItem, state: TestsState, viewModel: TestsViewMo
             }
         }
         is TestProgress.Active -> DailyActivity(test, progress, state, viewModel)
-        TestProgress.Finished -> Unit
+        is TestProgress.Finished -> when (progress.status) {
+            "submitted" -> Message(stringResource(R.string.test_submitted_help))
+            "abandoned" -> Message(stringResource(R.string.test_incomplete_help))
+            else -> Unit
+        }
     }
     if (state.working) CircularProgressIndicator()
     state.notice?.let { Message(stringResource(it)) }
@@ -194,7 +208,7 @@ private fun DailyActivity(
         style = MaterialTheme.typography.titleMedium,
     )
     when {
-        progress.over -> Message(stringResource(R.string.test_over))
+        progress.over -> FinalStep(test, progress, state, viewModel)
         // Sin conexion al volver: el tiempo sigue contando en el servidor.
         state.sessionPending -> {
             Message(stringResource(R.string.session_pending))
@@ -213,7 +227,79 @@ private fun DailyActivity(
             }
         }
     }
-    Message(stringResource(R.string.test_active_help))
+    if (progress.intermediateOpen) {
+        FeedbackForm(test, "intermediate", R.string.feedback_intermediate, state, viewModel)
+    } else if (!progress.over) {
+        Message(
+            stringResource(
+                if (progress.intermediateSent) R.string.feedback_intermediate_sent
+                else R.string.feedback_intermediate_later,
+            ),
+        )
+    }
+    if (!progress.over) Message(stringResource(R.string.test_active_help))
+}
+
+@Composable
+private fun FinalStep(
+    test: TestItem,
+    progress: TestProgress.Active,
+    state: TestsState,
+    viewModel: TestsViewModel,
+) {
+    val format = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
+    Message(stringResource(R.string.test_over))
+    when {
+        !progress.requirementsMet -> Message(stringResource(R.string.feedback_requirements_missing))
+        progress.finalOpen -> {
+            Message(stringResource(R.string.feedback_final_until, progress.finalUntil.toLocal(format)))
+            FeedbackForm(test, "final", R.string.feedback_final, state, viewModel)
+        }
+        else -> Message(stringResource(R.string.feedback_final_from, progress.finalFrom.toLocal(format)))
+    }
+}
+
+@Composable
+private fun FeedbackForm(
+    test: TestItem,
+    kind: String,
+    @StringRes title: Int,
+    state: TestsState,
+    viewModel: TestsViewModel,
+) {
+    var worked by rememberSaveable(test.id, kind) { mutableStateOf("") }
+    var failed by rememberSaveable(test.id, kind) { mutableStateOf("") }
+    var improve by rememberSaveable(test.id, kind) { mutableStateOf("") }
+
+    Text(stringResource(title), style = MaterialTheme.typography.titleLarge)
+    Message(stringResource(R.string.feedback_help))
+    Answer(R.string.feedback_worked, worked, !state.working) { worked = it }
+    Answer(R.string.feedback_failed, failed, !state.working) { failed = it }
+    Answer(R.string.feedback_improve, improve, !state.working) { improve = it }
+    Button(
+        onClick = { viewModel.sendFeedback(test, kind, worked, failed, improve) },
+        enabled = !state.working,
+    ) {
+        Text(stringResource(R.string.feedback_send))
+    }
+}
+
+@Composable
+private fun Answer(
+    @StringRes label: Int,
+    value: String,
+    enabled: Boolean,
+    onValueChange: (String) -> Unit,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = { onValueChange(it.take(1500)) },
+        label = { Text(stringResource(label)) },
+        enabled = enabled,
+        minLines = 3,
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 /** Por ejemplo, "hoy a las 21:00" o "mañana a las 21:00". */
@@ -249,7 +335,18 @@ private fun EvidenceForm(
             nextDayText(progress.nextDayAt),
         ),
     )
-    if (alternative) {
+    if (!alternative) {
+        // Solo abre la app: no registra otro dia.
+        OutlinedButton(
+            onClick = {
+                val intent = viewModel.launchIntent(test.packageName)
+                if (intent == null) viewModel.showNotInstalled() else context.startActivity(intent)
+            },
+            enabled = !state.working,
+        ) {
+            Text(stringResource(R.string.evidence_open_app))
+        }
+    } else {
         OutlinedButton(
             onClick = {
                 try {

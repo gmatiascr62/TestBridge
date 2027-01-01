@@ -29,6 +29,8 @@ PASO 3: METODOLOGÍA [CERRADO]
 - Actividad diaria: "Probar ahora" abre la app y, al volver tras 1 minuto o más, se registra el día. Mide el tiempo fuera de TestBridge, no el uso real. No se pide el permiso "Acceso al uso" en la primera versión.
 - Capturas: el servidor elige dos días al azar, sin avisar antes. Si el tester no la sube ese día, se elige otro de los que quedan; si no quedan, no cumple. Las ven solo el tester y Matías.
 - Apps que bloquean capturas: el desarrollador lo avisa al publicar. El tester manda una captura de "Información de la aplicación" y un texto corto. Si el desarrollador no lo avisó, el caso queda para revisar.
+- Feedback intermedio desde el día 7 y final hasta 3 días después de completar los 14. Preguntas: qué funcionó bien, qué falló y qué mejorarías. Con el final y los requisitos cumplidos, la prueba pasa a "En revisión". Sin el final a tiempo, queda sin completar y se libera el lugar.
+- El desarrollador lee los feedbacks sin ver quién es el tester.
 - Verificación: botón "Probar ahora", capturas en dos días sorpresa y dos feedbacks (intermedio y final). Es evidencia parcial.
 - Los testers eligen las apps.
 - Al tomar una prueba se reserva un lugar por 24 horas. El tester se inscribe en Google Play, instala la app y toca "Ya la instalé, empezar": ahí empiezan sus 14 días. TestBridge controla que la app esté instalada. Si vence el plazo, el lugar se libera sin sanción.
