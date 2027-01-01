@@ -2,10 +2,8 @@ package com.testbridgeapp.android
 
 import android.app.Application
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.annotation.StringRes
-import androidx.core.graphics.scale
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
@@ -131,7 +129,9 @@ class PublishViewModel(
         if (state.value.sending) return
         iconJob?.cancel()
         iconJob = viewModelScope.launch {
-            val icon = withContext(Dispatchers.IO) { readIcon(uri) }
+            val icon = withContext(Dispatchers.IO) {
+                getApplication<Application>().contentResolver.readSquare(uri, ICON_SIZE)
+            }
             if (icon != null) uploadedIconPath = null
             mutableState.update {
                 it.copy(
@@ -142,7 +142,13 @@ class PublishViewModel(
         }
     }
 
-    fun submit(name: String, packageName: String, link: String, description: String) {
+    fun submit(
+        name: String,
+        packageName: String,
+        link: String,
+        description: String,
+        blocksScreenshots: Boolean,
+    ) {
         val owner = profileId ?: return
         val client = supabase ?: return
         val current = state.value
@@ -181,6 +187,7 @@ class PublishViewModel(
                         put("p_description", description.trim())
                         put("p_opt_in_url", cleanLink)
                         put("p_icon_path", path)
+                        put("p_blocks_screenshots", blocksScreenshots)
                     },
                 )
                 uploadedIconPath = null
@@ -218,30 +225,6 @@ class PublishViewModel(
                 iconPath = if (row.isNull("icon_path")) null else row.getString("icon_path"),
             )
         }
-    }
-
-    /** Recorta al centro y reduce a 512 x 512. Devuelve null si no es una imagen legible. */
-    private fun readIcon(uri: Uri): Bitmap? = try {
-        val resolver = getApplication<Application>().contentResolver
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-        // Evita cargar en memoria una foto enorme a tamano completo.
-        var sample = 1
-        while (minOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= ICON_SIZE) sample *= 2
-        val options = BitmapFactory.Options().apply { inSampleSize = sample }
-        resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
-            ?.let { image ->
-                val side = minOf(image.width, image.height)
-                Bitmap.createBitmap(
-                    image,
-                    (image.width - side) / 2,
-                    (image.height - side) / 2,
-                    side,
-                    side,
-                ).scale(ICON_SIZE, ICON_SIZE)
-            }
-    } catch (_: Exception) {
-        null
     }
 
     private fun Bitmap.toPng(): ByteArray = ByteArrayOutputStream().use {

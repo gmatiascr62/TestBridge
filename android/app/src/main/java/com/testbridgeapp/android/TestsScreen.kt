@@ -2,23 +2,36 @@ package com.testbridgeapp.android
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -27,6 +40,7 @@ import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -175,6 +189,10 @@ private fun DailyActivity(
         text = stringResource(R.string.session_days, progress.completedDays),
         style = MaterialTheme.typography.titleMedium,
     )
+    Text(
+        text = stringResource(R.string.evidence_count, progress.evidenceCount),
+        style = MaterialTheme.typography.titleMedium,
+    )
     when {
         progress.over -> Message(stringResource(R.string.test_over))
         // Sin conexion al volver: el tiempo sigue contando en el servidor.
@@ -185,8 +203,8 @@ private fun DailyActivity(
             }
         }
         progress.doneToday -> {
-            val time = progress.nextDayAt.toLocal(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
-            Message(stringResource(R.string.session_done_today, time))
+            if (progress.evidenceDue) EvidenceForm(test, progress, state, viewModel)
+            Message(stringResource(R.string.session_done_today, nextDayText(progress.nextDayAt)))
         }
         else -> {
             Message(stringResource(R.string.session_help))
@@ -196,6 +214,98 @@ private fun DailyActivity(
         }
     }
     Message(stringResource(R.string.test_active_help))
+}
+
+/** Por ejemplo, "hoy a las 21:00" o "mañana a las 21:00". */
+@Composable
+private fun nextDayText(nextDayAt: OffsetDateTime): String {
+    val zone = ZoneId.systemDefault()
+    val isToday = nextDayAt.atZoneSameInstant(zone).toLocalDate() == LocalDate.now(zone)
+    return stringResource(
+        if (isToday) R.string.today_at else R.string.tomorrow_at,
+        nextDayAt.toLocal(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)),
+    )
+}
+
+@Composable
+private fun EvidenceForm(
+    test: TestItem,
+    progress: TestProgress.Active,
+    state: TestsState,
+    viewModel: TestsViewModel,
+) {
+    val context = LocalContext.current
+    var cannotCapture by rememberSaveable(test.id) { mutableStateOf(false) }
+    var note by rememberSaveable(test.id) { mutableStateOf("") }
+    val alternative = progress.blocksScreenshots || cannotCapture
+    val picker = rememberLauncherForActivityResult(PickVisualMedia()) { uri ->
+        uri?.let(viewModel::pickEvidence)
+    }
+
+    Text(stringResource(R.string.evidence_title), style = MaterialTheme.typography.titleLarge)
+    Message(
+        stringResource(
+            if (alternative) R.string.evidence_help_alternative else R.string.evidence_help,
+            nextDayText(progress.nextDayAt),
+        ),
+    )
+    if (alternative) {
+        OutlinedButton(
+            onClick = {
+                try {
+                    context.startActivity(
+                        Intent(
+                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.fromParts("package", test.packageName, null),
+                        ),
+                    )
+                } catch (_: ActivityNotFoundException) {
+                    viewModel.showSettingsError()
+                }
+            },
+            enabled = !state.working,
+        ) {
+            Text(stringResource(R.string.evidence_open_info))
+        }
+    }
+    state.evidence?.let {
+        Image(
+            bitmap = it.asImageBitmap(),
+            contentDescription = stringResource(R.string.evidence_preview),
+            modifier = Modifier.heightIn(max = 280.dp),
+        )
+    }
+    OutlinedButton(
+        onClick = { picker.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) },
+        enabled = !state.working,
+    ) {
+        Text(stringResource(R.string.evidence_pick))
+    }
+    if (alternative) {
+        OutlinedTextField(
+            value = note,
+            onValueChange = { note = it.take(1000) },
+            label = { Text(stringResource(R.string.evidence_note)) },
+            enabled = !state.working,
+            minLines = 3,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+    Button(
+        onClick = { viewModel.sendEvidence(test, alternative, note) },
+        enabled = !state.working,
+    ) {
+        Text(stringResource(R.string.evidence_send))
+    }
+    if (!progress.blocksScreenshots) {
+        TextButton(onClick = { cannotCapture = !cannotCapture }, enabled = !state.working) {
+            Text(
+                stringResource(
+                    if (cannotCapture) R.string.evidence_can_capture else R.string.evidence_cannot_capture,
+                ),
+            )
+        }
+    }
 }
 
 private fun OffsetDateTime.toLocal(formatter: DateTimeFormatter): String =

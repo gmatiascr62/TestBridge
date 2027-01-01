@@ -4,23 +4,32 @@ import android.app.Application
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.storage.storage
+import java.io.ByteArrayOutputStream
 import java.time.OffsetDateTime
+import java.util.UUID
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
+
+private const val EVIDENCE_BUCKET = "testbridge-screenshots"
+private const val EVIDENCE_SIDE = 1080
 
 sealed interface TestProgress {
     data class Open(val freePlaces: Int) : TestProgress
@@ -31,12 +40,17 @@ sealed interface TestProgress {
         val doneToday: Boolean,
         val over: Boolean,
         val nextDayAt: OffsetDateTime,
+        val evidenceDue: Boolean,
+        val evidenceCount: Int,
+        val blocksScreenshots: Boolean,
     ) : TestProgress
     data object Finished : TestProgress
 }
 
 data class TestItem(
     val id: String,
+    /** Solo en las propias. */
+    val assignmentId: String?,
     val name: String,
     val packageName: String,
     val description: String,
@@ -57,6 +71,8 @@ data class TestsState(
     val launchPackage: String? = null,
     /** Se salio a probar y falta registrar la actividad. */
     val sessionPending: Boolean = false,
+    /** Captura elegida para la prueba abierta. */
+    val evidence: Bitmap? = null,
 ) {
     val selected: TestItem? get() = tests?.find { it.id == selectedId }
 }
@@ -71,12 +87,17 @@ class TestsViewModel(application: Application) : AndroidViewModel(application) {
     private var profileId: String? = null
     private var loadJob: Job? = null
     private var actionJob: Job? = null
+    private var evidenceJob: Job? = null
+
+    // Se conserva entre reintentos para no subir dos veces la misma captura.
+    private var uploadedEvidence: String? = null
 
     /** Si cambio la cuenta, descarta lo que habia de la anterior. */
     fun open(newProfileId: String) {
         if (newProfileId != profileId) {
             loadJob?.cancel()
             actionJob?.cancel()
+            clearEvidence()
             profileId = newProfileId
             mutableState.value = TestsState()
         }
@@ -131,6 +152,9 @@ class TestsViewModel(application: Application) : AndroidViewModel(application) {
                     doneToday = row.getBoolean("done_today"),
                     over = row.getBoolean("is_over"),
                     nextDayAt = OffsetDateTime.parse(row.getString("next_day_at")),
+                    evidenceDue = row.getBoolean("evidence_due"),
+                    evidenceCount = row.getInt("evidence_count"),
+                    blocksScreenshots = row.getBoolean("blocks_screenshots"),
                 )
                 else -> TestProgress.Finished
             }
@@ -152,12 +176,79 @@ class TestsViewModel(application: Application) : AndroidViewModel(application) {
             }
     }
 
-    fun select(id: String) = mutableState.update { it.copy(selectedId = id, error = null, notice = null) }
+    fun select(id: String) {
+        clearEvidence()
+        mutableState.update { it.copy(selectedId = id, error = null, notice = null) }
+    }
+
+    private fun clearEvidence() {
+        evidenceJob?.cancel()
+        uploadedEvidence = null
+        mutableState.update { it.copy(evidence = null) }
+    }
+
+    fun pickEvidence(uri: Uri) {
+        if (state.value.working) return
+        evidenceJob?.cancel()
+        evidenceJob = viewModelScope.launch {
+            val image = withContext(Dispatchers.IO) {
+                getApplication<Application>().contentResolver.readWhole(uri, EVIDENCE_SIDE)
+            }
+            if (image != null) uploadedEvidence = null
+            mutableState.update {
+                it.copy(
+                    evidence = image ?: it.evidence,
+                    error = if (image == null) R.string.publish_error_icon_unreadable else null,
+                )
+            }
+        }
+    }
+
+    /** Con [alternative], la imagen es la informacion de la app y [note] cuenta que se probo. */
+    fun sendEvidence(test: TestItem, alternative: Boolean, note: String) {
+        val image = state.value.evidence
+        val problem = when {
+            image == null -> R.string.evidence_error_missing
+            alternative && note.trim().length < 20 -> R.string.evidence_error_note
+            else -> null
+        }
+        if (problem != null || image == null) {
+            mutableState.update { it.copy(error = problem) }
+            return
+        }
+        perform {
+            val client = requireNotNull(supabase)
+            client.awaitSession()
+            val path = uploadedEvidence ?: "${test.assignmentId}/${UUID.randomUUID()}.jpg".also {
+                val bytes = withContext(Dispatchers.Default) { image.toJpeg() }
+                client.storage.from(EVIDENCE_BUCKET).upload(it, bytes)
+                uploadedEvidence = it
+            }
+            client.postgrest.rpc(
+                "submit_evidence",
+                buildJsonObject {
+                    put("p_test_id", test.id)
+                    put("p_path", path)
+                    put("p_alternative", alternative)
+                    if (alternative) put("p_note", note.trim())
+                },
+            )
+            clearEvidence()
+            mutableState.update { it.copy(notice = R.string.evidence_sent) }
+        }
+    }
+
+    private fun Bitmap.toJpeg(): ByteArray = ByteArrayOutputStream().use {
+        compress(Bitmap.CompressFormat.JPEG, 85, it)
+        it.toByteArray()
+    }
 
     fun closeSelected() {
         if (state.value.working) return
         mutableState.update { it.copy(selectedId = null, error = null, notice = null) }
     }
+
+    fun showSettingsError() = mutableState.update { it.copy(error = R.string.evidence_error_settings) }
 
     fun showLinkError() = mutableState.update { it.copy(error = R.string.test_error_link) }
 
@@ -238,6 +329,7 @@ class TestsViewModel(application: Application) : AndroidViewModel(application) {
             "test_full" in message -> R.string.test_error_full
             "limit_reached" in message -> R.string.test_error_limit
             "reservation_expired" in message -> R.string.test_error_expired
+            "evidence_closed" in message -> R.string.evidence_error_closed
             "already_today" in message -> R.string.session_already
             "test_over" in message -> R.string.test_over
             "test_unavailable" in message || "already_taken" in message ->
@@ -260,6 +352,7 @@ class TestsViewModel(application: Application) : AndroidViewModel(application) {
             val row = array.getJSONObject(index)
             TestItem(
                 id = row.getString("test_id"),
+                assignmentId = if (row.isNull("assignment_id")) null else row.getString("assignment_id"),
                 name = row.getString("name"),
                 packageName = row.getString("package_name"),
                 description = row.getString("description"),

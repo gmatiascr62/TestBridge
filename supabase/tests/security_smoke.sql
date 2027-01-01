@@ -763,4 +763,125 @@ begin
 end $$;
 reset role;
 
+-- Capturas en dias sorpresa. Usuario 8 otra vez; prueba 1: dia de hoy ya registrado.
+select set_config('testbridge.evidence_assignment', ta.id::text, true),
+       set_config('testbridge.shot', ta.id::text || '/50000000-0000-0000-0000-000000000011.jpg', true)
+from public.test_assignments ta
+where ta.test_id = '70000000-0000-0000-0000-000000000001'
+  and ta.tester_id = current_setting('testbridge.daily_tester')::uuid;
+
+-- Empezar una prueba elige dos dias distintos, nunca el primero.
+update public.test_assignments set reserved_until = now() + interval '1 hour'
+where test_id = '70000000-0000-0000-0000-000000000002'
+  and tester_id = current_setting('testbridge.daily_tester')::uuid;
+set local role authenticated;
+select public.start_test('70000000-0000-0000-0000-000000000002');
+select pg_temp.expect_error('select * from public.evidence_requests', 'permission denied for table evidence_requests');
+reset role;
+do $$
+begin
+    if (select count(*) from public.evidence_requests r join public.test_assignments ta on ta.id = r.assignment_id
+        where ta.test_id = '70000000-0000-0000-0000-000000000002'
+          and ta.tester_id = current_setting('testbridge.daily_tester')::uuid
+          and r.requested_on between ta.enrolled_on + 1 and ta.enrolled_on + 13) <> 2
+    then raise exception 'FAIL: surprise days not chosen'; end if;
+end $$;
+
+-- Un pedido vencido se reemplaza; completar de nuevo no agrega dias de mas.
+delete from public.evidence_requests where assignment_id = current_setting('testbridge.evidence_assignment')::uuid;
+insert into public.evidence_requests(assignment_id, requested_on)
+values (current_setting('testbridge.evidence_assignment')::uuid, (now() at time zone 'UTC')::date - 1);
+select testbridge_private.ensure_evidence_days(current_setting('testbridge.evidence_assignment')::uuid);
+select testbridge_private.ensure_evidence_days(current_setting('testbridge.evidence_assignment')::uuid);
+do $$
+begin
+    if (select count(*) from public.evidence_requests
+        where assignment_id = current_setting('testbridge.evidence_assignment')::uuid
+          and requested_on >= (now() at time zone 'UTC')::date) <> 2
+       or (select count(*) from public.evidence_requests
+           where assignment_id = current_setting('testbridge.evidence_assignment')::uuid) <> 3
+    then raise exception 'FAIL: missed day not replaced'; end if;
+end $$;
+
+-- Sin pedido para hoy no se aceptan capturas.
+delete from public.evidence_requests where assignment_id = current_setting('testbridge.evidence_assignment')::uuid
+    and requested_on >= (now() at time zone 'UTC')::date;
+set local role authenticated;
+select pg_temp.expect_error(format('insert into storage.objects(bucket_id, name) values (%L, %L)',
+    'testbridge-screenshots', current_setting('testbridge.shot')),
+    'new row violates row-level security policy for table "objects"');
+select pg_temp.expect_error(format('select public.submit_evidence(%L, %L)',
+    '70000000-0000-0000-0000-000000000001', current_setting('testbridge.shot')), 'evidence_closed');
+reset role;
+insert into public.evidence_requests(assignment_id, requested_on)
+values (current_setting('testbridge.evidence_assignment')::uuid, (now() at time zone 'UTC')::date);
+
+-- Ni otro tester ni el desarrollador pueden subirla o enviarla.
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-0000000000' || u, true),
+       pg_temp.expect_error(format('insert into storage.objects(bucket_id, name) values (%L, %L)',
+           'testbridge-screenshots', current_setting('testbridge.shot')),
+           'new row violates row-level security policy for table "objects"'),
+       pg_temp.expect_error(format('select public.submit_evidence(%L, %L)',
+           '70000000-0000-0000-0000-000000000001', current_setting('testbridge.shot')), 'evidence_closed')
+from unnest(array['07', '09']) u;
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000008', true);
+do $$
+begin
+    if (select evidence_due from public.my_tests() where test_id = '70000000-0000-0000-0000-000000000001') is not true
+    then raise exception 'FAIL: evidence not requested'; end if;
+end $$;
+select pg_temp.expect_error(format('select public.submit_evidence(%L, %L)',
+    '70000000-0000-0000-0000-000000000001', current_setting('testbridge.shot')), 'screenshot_missing');
+insert into storage.objects(bucket_id, name) values ('testbridge-screenshots', current_setting('testbridge.shot'));
+select pg_temp.expect_error(format('select public.submit_evidence(%L, %L, true, %L)',
+    '70000000-0000-0000-0000-000000000001', current_setting('testbridge.shot'), ' corto '), 'note_required');
+-- Alternativa en una app que no aviso el bloqueo: queda para revisar.
+select public.submit_evidence('70000000-0000-0000-0000-000000000001', current_setting('testbridge.shot'),
+    true, 'Recorri el menu y cambie el idioma.');
+select pg_temp.expect_error(format('select public.submit_evidence(%L, %L)',
+    '70000000-0000-0000-0000-000000000001', current_setting('testbridge.shot')), 'evidence_closed');
+do $$
+begin
+    if not exists(select 1 from public.my_tests() where test_id = '70000000-0000-0000-0000-000000000001'
+                  and evidence_count = 1 and not evidence_due)
+       or not exists(select 1 from public.check_ins where evidence_kind = 'alternative' and needs_review)
+       or not exists(select 1 from storage.objects where name = current_setting('testbridge.shot'))
+    then raise exception 'FAIL: evidence not saved'; end if;
+end $$;
+-- El desarrollador no ve la captura.
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000007', true);
+do $$
+begin
+    if exists(select 1 from storage.objects where name = current_setting('testbridge.shot'))
+    then raise exception 'FAIL: developer can see screenshot'; end if;
+end $$;
+-- Publicar avisando que la app bloquea las capturas.
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000009', true);
+select set_config('testbridge.icon', (select id::text from public.profiles)
+    || '/50000000-0000-0000-0000-000000000012.png', true);
+insert into storage.objects(bucket_id, name) values ('testbridge-app-icons', current_setting('testbridge.icon'));
+select public.submit_app('App', 'example.secure', 'Texto',
+    'https://play.google.com/apps/testing/example.secure', current_setting('testbridge.icon'), true);
+do $$
+begin
+    if not exists(select 1 from public.apps where package_name = 'example.secure' and blocks_screenshots)
+    then raise exception 'FAIL: screenshot block not saved'; end if;
+end $$;
+reset role;
+-- Con el aviso del desarrollador, la alternativa no va a revision.
+update public.apps set blocks_screenshots = true where id = '60000000-0000-0000-0000-000000000001';
+update public.check_ins set screenshot_path = null, evidence_kind = null, evidence_note = null, needs_review = false
+where assignment_id = current_setting('testbridge.evidence_assignment')::uuid and screenshot_path is not null;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000008', true);
+select public.submit_evidence('70000000-0000-0000-0000-000000000001', current_setting('testbridge.shot'),
+    true, 'Recorri el menu y cambie el idioma.');
+do $$
+begin
+    if exists(select 1 from public.check_ins where needs_review)
+    then raise exception 'FAIL: declared app sent to review'; end if;
+end $$;
+reset role;
+
 rollback;

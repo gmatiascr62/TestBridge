@@ -10,9 +10,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -27,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -99,6 +102,7 @@ private fun PublishForm(state: PublishState, viewModel: PublishViewModel) {
     var packageName by rememberSaveable { mutableStateOf("") }
     var link by rememberSaveable { mutableStateOf("") }
     var description by rememberSaveable { mutableStateOf("") }
+    var blocksScreenshots by rememberSaveable { mutableStateOf(false) }
     val picker = rememberLauncherForActivityResult(PickVisualMedia()) { uri ->
         uri?.let(viewModel::pickIcon)
     }
@@ -143,12 +147,28 @@ private fun PublishForm(state: PublishState, viewModel: PublishViewModel) {
         keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         singleLine = false,
     )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(
+                value = blocksScreenshots,
+                enabled = !state.sending,
+                role = Role.Checkbox,
+                onValueChange = { blocksScreenshots = it },
+            )
+            .padding(vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Checkbox(checked = blocksScreenshots, onCheckedChange = null, enabled = !state.sending)
+        Text(stringResource(R.string.publish_blocks_screenshots))
+    }
     // El mensaje del enlace muestra como deberia ser para ese identificador.
     state.formError?.let { ErrorText(stringResource(it, packageName.trim())) }
     if (state.sending) {
         CircularProgressIndicator()
     } else {
-        Button(onClick = { viewModel.submit(name, packageName, link, description) }) {
+        Button(onClick = { viewModel.submit(name, packageName, link, description, blocksScreenshots) }) {
             Text(stringResource(R.string.publish_send))
         }
         OutlinedButton(onClick = viewModel::closeForm) { Text(stringResource(R.string.cancel)) }

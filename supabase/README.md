@@ -2,7 +2,8 @@
 
 Etapa B: `confirm_adult.sql` agrega la confirmación de edad; `submit_app.sql`, la
 publicación de apps con su ícono; `take_tests.sql`, la elección
-de pruebas; y `daily_activity.sql`, la actividad diaria.
+de pruebas; `daily_activity.sql`, la actividad diaria; y
+`surprise_evidence.sql`, las capturas en días sorpresa.
 
 La migración inicial crea ocho tablas: `profiles` (una cuenta, ambos roles),
 `apps`, `tests`, `test_links`, `test_assignments`, `check_ins`, `feedback`
@@ -14,9 +15,12 @@ y `balance_movements`.
 - RLS en las ocho tablas. Los usuarios autenticados tienen acceso de lectura
   acotado y ningún permiso directo de escritura. El servidor realiza las
   escrituras tras verificar identidad y autorización en cada operación.
-- Las capturas van al bucket privado `testbridge-screenshots`, por ahora
-  sin políticas de acceso para clientes. Las URLs firmadas y los endpoints de
-  subida se implementan en Etapa B.
+- Las capturas van al bucket privado `testbridge-screenshots`. El tester solo puede
+  subir una el día que se le pide y ver las suyas; el desarrollador no las ve.
+- Al empezar, el servidor elige dos días sorpresa (`evidence_requests`, sin acceso
+  para clientes) y reemplaza los que vencen. `submit_evidence()` recibe la captura o,
+  si la app las bloquea, la alternativa con texto; si el desarrollador no lo había
+  avisado, queda con `needs_review`.
 - `list_open_tests()` y `my_tests()` muestran las pruebas disponibles y las propias.
   `take_test()` reserva un lugar por 24 horas, respetando los 15 lugares y el
   límite por nivel (5/10/20). `start_test()` inicia los 14 días. La app controla que

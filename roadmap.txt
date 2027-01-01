@@ -27,6 +27,8 @@ Por confirmar antes de usar dinero real:
 PASO 3: METODOLOGÍA [CERRADO]
 - Tester: inscrito 14 días seguidos, con actividad en al menos 12 días y mínimo 1 minuto por sesión.
 - Actividad diaria: "Probar ahora" abre la app y, al volver tras 1 minuto o más, se registra el día. Mide el tiempo fuera de TestBridge, no el uso real. No se pide el permiso "Acceso al uso" en la primera versión.
+- Capturas: el servidor elige dos días al azar, sin avisar antes. Si el tester no la sube ese día, se elige otro de los que quedan; si no quedan, no cumple. Las ven solo el tester y Matías.
+- Apps que bloquean capturas: el desarrollador lo avisa al publicar. El tester manda una captura de "Información de la aplicación" y un texto corto. Si el desarrollador no lo avisó, el caso queda para revisar.
 - Verificación: botón "Probar ahora", capturas en dos días sorpresa y dos feedbacks (intermedio y final). Es evidencia parcial.
 - Los testers eligen las apps.
 - Al tomar una prueba se reserva un lugar por 24 horas. El tester se inscribe en Google Play, instala la app y toca "Ya la instalé, empezar": ahí empiezan sus 14 días. TestBridge controla que la app esté instalada. Si vence el plazo, el lugar se libera sin sanción.
@@ -76,7 +78,7 @@ Por definir en privado:
 PASO 6: PANTALLAS Y PRIMERA VERSIÓN [CERRADO]
 Una sola cuenta con selector de roles (tester o desarrollador).
 - App, tester: apps disponibles, mis pruebas (día actual, "Probar ahora", capturas y feedback), perfil con nivel, e historial de recompensas.
-- App, desarrollador: publicar app (nombre, ícono, identificador, enlace de la prueba cerrada y descripción con instrucciones), estado de la revisión, avance de la prueba, testers activos y feedback.
+- App, desarrollador: publicar app (nombre, ícono, identificador, enlace de la prueba cerrada, descripción con instrucciones y si bloquea las capturas), estado de la revisión, avance de la prueba, testers activos y feedback.
 - App, todos: ayuda, objeciones y eliminación de cuenta, con aviso si queda saldo.
 - Web, desarrollador: pagar 16 USDT y ver el estado del pago.
 - Web, tester: retirar desde 5 USDT y ver historial de retiros. En la primera versión, los retiros son solo en la web.
