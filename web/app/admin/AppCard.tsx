@@ -30,7 +30,7 @@ export function AppCard({ app, urls, onDecided, onReload }: Props) {
       {app.opt_in_url && (
         <p><a href={app.opt_in_url} target="_blank" rel="noopener noreferrer">Abrir el enlace de la prueba</a></p>
       )}
-      <p className="muted">Durante el piloto, al aprobarla se abre a los testers sin pago.</p>
+      <p className="muted">Al aprobarla, el desarrollador puede pagar. La prueba se abre a los testers cuando se confirma el pago.</p>
       <Decision
         reasonAlways={false}
         reasonHelp="Solo hace falta para rechazar. Lo lee el desarrollador."

@@ -38,6 +38,8 @@ data class MyApp(
     val packageName: String,
     val status: String,
     val iconPath: String?,
+    /** Aprobada, pero todavia no abierta a los testers. */
+    val waiting: Boolean,
     /** Motivo de TestBridge, si la rechazo. */
     val rejectionReason: String?,
 )
@@ -128,7 +130,7 @@ class PublishViewModel(
                 client.awaitSession()
                 // RLS tambien muestra apps aprobadas de otros: aca van solo las propias.
                 val rows = client.postgrest.from("apps")
-                    .select(Columns.list("id", "name", "package_name", "status", "icon_path", "rejection_reason")) {
+                    .select(Columns.raw("id,name,package_name,status,icon_path,rejection_reason,tests(status)")) {
                         filter { eq("owner_id", owner) }
                         order("created_at", Order.DESCENDING)
                     }
@@ -378,6 +380,8 @@ class PublishViewModel(
                 packageName = row.getString("package_name"),
                 status = row.getString("status"),
                 iconPath = row.text("icon_path"),
+                waiting = row.getString("status") == "approved" &&
+                    row.getJSONArray("tests").objects().any { it.getString("status") == "pending_payment" },
                 rejectionReason = row.text("rejection_reason"),
             )
         }

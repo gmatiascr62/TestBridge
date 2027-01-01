@@ -167,4 +167,5 @@
         <item quantity="many">Te faltan %1$d pruebas aprobadas seguidas para ser %2$s.</item>
         <item quantity="other">Te faltan %1$d pruebas aprobadas seguidas para ser %2$s.</item>
     </plurals>
+    <string name="app_status_waiting">Aprobada: falta abrirla a los testers</string>
 </resources>

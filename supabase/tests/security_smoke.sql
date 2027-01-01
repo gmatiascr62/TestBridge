@@ -1247,7 +1247,7 @@ end $$;
 reset role;
 do $$
 begin
-    if (select string_agg(status, ',' order by id) from public.tests where id::text like 'b0000000-%') <> 'recruiting,cancelled'
+    if (select string_agg(status, ',' order by id) from public.tests where id::text like 'b0000000-%') <> 'pending_payment,cancelled'
        or (select count(*) from public.admin_decisions d join public.profiles p on p.id = d.admin_id
            where p.auth_user_id = '10000000-0000-0000-0000-000000000003') <> 4
        or exists(select 1 from public.balance_movements where assignment_id::text like '90000000-%')
@@ -1384,5 +1384,87 @@ begin
     if not exists(select 1 from public.admin_decisions where assignment_id = '90000000-0000-0000-0000-000000000004' and fault = 'tester' and not approved)
     then raise exception 'FAIL: attribution not recorded'; end if;
 end $$;
+
+-- Pagos en testnet. El usuario 7 paga la prueba b...01, aprobada y sin pago.
+delete from testbridge_private.payment_settings;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000007', true);
+select pg_temp.expect_error('select public.create_order(''b0000000-0000-0000-0000-000000000001'')', 'payments_closed');
+select pg_temp.expect_error('insert into testbridge_private.payment_settings(chain_id) values (97)', 'permission denied for table payment_settings');
+reset role;
+insert into testbridge_private.payment_settings(chain_id, token_address, token_decimals, recipient)
+values (97, '0x1111111111111111111111111111111111111111', 18, '0x2222222222222222222222222222222222222222');
+select pg_temp.expect_error('update testbridge_private.payment_settings set chain_id = 56',
+    'new row for relation "payment_settings" violates check constraint "payment_settings_chain_id_check"');
+set local role anon;
+select pg_temp.expect_error('select public.' || f, 'permission denied for function ' || split_part(f, '(', 1))
+from unnest(array['my_orders()', 'create_order(''b0000000-0000-0000-0000-000000000001'')',
+    'begin_payment_check(''b0000000-0000-0000-0000-000000000001'', '''')',
+    'confirm_payment(null, null, null, null, null, null)']) f;
+reset role;
+set local role authenticated;
+-- Una app rechazada o ajena no se puede pagar.
+select pg_temp.expect_error('select public.create_order(''b0000000-0000-0000-0000-000000000002'')', 'order_unavailable');
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000009', true);
+select pg_temp.expect_error('select public.create_order(''b0000000-0000-0000-0000-000000000001'')', 'order_unavailable');
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000007', true);
+select public.create_order('b0000000-0000-0000-0000-000000000001');
+select set_config('testbridge.order', order_id::text, true), set_config('testbridge.amount', amount, true)
+from public.my_orders() where test_id = 'b0000000-0000-0000-0000-000000000001';
+select public.create_order('b0000000-0000-0000-0000-000000000001');
+do $$
+begin
+    if (select count(*) from public.my_orders() where test_id = 'b0000000-0000-0000-0000-000000000001'
+        and not paid and amount = current_setting('testbridge.amount')
+        and amount::numeric between 16.0001 and 16.0999) <> 1
+    then raise exception 'FAIL: order not stable'; end if;
+    if public.begin_payment_check(current_setting('testbridge.order')::uuid, '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa')->>'amount'
+       <> current_setting('testbridge.amount') then raise exception 'FAIL: payment check'; end if;
+end $$;
+select pg_temp.expect_error('select public.begin_payment_check(''' || current_setting('testbridge.order') || ''', ''0x12'')', 'invalid_hash');
+-- El desarrollador no puede darse por pagado.
+select pg_temp.expect_error('select public.confirm_payment(null, null, null, null, null, null)', 'permission denied for function confirm_payment');
+select pg_temp.expect_error('select testbridge_private.confirm_payment(null, null, null, null, null, null)', 'permission denied for function confirm_payment');
+select pg_temp.expect_error('update public.payment_orders set status = ''paid''', 'permission denied for table payment_orders');
+select pg_temp.expect_error('select * from public.payment_checks', 'permission denied for table payment_checks');
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000009', true);
+select pg_temp.expect_error('select public.begin_payment_check(''' || current_setting('testbridge.order') || ''', ''0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'')', 'order_closed');
+do $$
+begin
+    if exists(select 1 from public.payment_orders where id = current_setting('testbridge.order')::uuid)
+    then raise exception 'FAIL: order leaked'; end if;
+end $$;
+reset role;
+set local role service_role;
+select pg_temp.expect_error(format('select public.confirm_payment(%L, %L, %L, %s, 10, %L)',
+    current_setting('testbridge.order'), '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', '0x3333333333333333333333333333333333333333', a, t), e)
+from (values ('16', now(), 'wrong_amount'),
+             (current_setting('testbridge.amount'), now() - interval '2 minutes', 'too_old')) v(a, t, e);
+select public.confirm_payment(current_setting('testbridge.order')::uuid, '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', '0x3333333333333333333333333333333333333333',
+    current_setting('testbridge.amount')::numeric, 10, now());
+select pg_temp.expect_error(format('select public.confirm_payment(%L, %L, %L, %s, 10, now())',
+    current_setting('testbridge.order'), '0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', '0x3333333333333333333333333333333333333333', current_setting('testbridge.amount')), 'order_closed');
+reset role;
+do $$
+begin
+    if (select status from public.tests where id = 'b0000000-0000-0000-0000-000000000001') <> 'recruiting'
+       or (select count(*) from public.payments where tx_hash = '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa') <> 1
+    then raise exception 'FAIL: payment does not open the test'; end if;
+end $$;
+-- La misma transaccion no paga otro pedido.
+update public.tests set status = 'pending_payment' where id = '70000000-0000-0000-0000-000000000006';
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000007', true);
+select public.create_order('70000000-0000-0000-0000-000000000006');
+select set_config('testbridge.order', order_id::text, true), set_config('testbridge.amount', amount, true)
+from public.my_orders() where test_id = '70000000-0000-0000-0000-000000000006';
+select pg_temp.expect_error('select public.begin_payment_check(''' || current_setting('testbridge.order') || ''', ''0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'')', 'tx_used');
+select count(public.begin_payment_check(current_setting('testbridge.order')::uuid, '0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb')) from generate_series(1, 30);
+select pg_temp.expect_error('select public.begin_payment_check(''' || current_setting('testbridge.order') || ''', ''0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'')', 'too_many_checks');
+reset role;
+set local role service_role;
+select pg_temp.expect_error(format('select public.confirm_payment(%L, %L, %L, %s, 10, now())',
+    current_setting('testbridge.order'), '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', '0x3333333333333333333333333333333333333333', current_setting('testbridge.amount')), 'tx_used');
+reset role;
 
 rollback;

@@ -72,7 +72,7 @@ private fun MyApps(state: PublishState, viewModel: PublishViewModel, onBack: () 
         // Solo las aprobadas pueden tener testers.
         Card(
             onClick = { viewModel.openApp(app) },
-            enabled = app.status == "approved",
+            enabled = app.status == "approved" && !app.waiting,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Row(
@@ -85,12 +85,12 @@ private fun MyApps(state: PublishState, viewModel: PublishViewModel, onBack: () 
                     Text(app.name, style = MaterialTheme.typography.titleMedium)
                     Text(app.packageName, style = MaterialTheme.typography.bodySmall)
                     Text(
-                        text = stringResource(statusText(app.status)),
+                        text = stringResource(if (app.waiting) R.string.app_status_waiting else statusText(app.status)),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                     )
                     app.rejectionReason?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                    if (app.status == "approved") {
+                    if (app.status == "approved" && !app.waiting) {
                         Text(
                             text = stringResource(R.string.app_feedback_open),
                             style = MaterialTheme.typography.bodySmall,
