@@ -1331,4 +1331,58 @@ select pg_temp.expect_error('select testbridge_private.tester_level(''10000000-0
     'permission denied for function tester_level');
 reset role;
 
+-- El cupo calculado se aplica a la operacion real de reserva, no solo a la tarjeta.
+-- Todas las filas de este bloque pertenecen al usuario de prueba 9.
+update public.test_assignments set reserved_until = now() - interval '1 second'
+where tester_id = (select tester from level_fixture) and status = 'reserved';
+insert into public.tests(id, app_id, owner_id, status)
+select ('d0000000-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid,
+       '60000000-0000-0000-0000-000000000001', developer, 'running'
+from level_fixture, generate_series(1, 21) n;
+select pg_temp.level_after(repeat('A', 5));
+set local role authenticated;
+do $$
+begin
+    if not exists(select 1 from public.my_level() where level = 1 and test_limit = 10 and ongoing = 0)
+    then raise exception 'FAIL: trusted level RPC'; end if;
+    for i in 1..10 loop
+        perform public.take_test(('d0000000-0000-0000-0000-' || lpad(i::text, 12, '0'))::uuid);
+    end loop;
+    if not exists(select 1 from public.my_level() where ongoing = 10)
+    then raise exception 'FAIL: trusted count'; end if;
+end $$;
+select pg_temp.expect_error('select public.take_test(''d0000000-0000-0000-0000-000000000011'')', 'limit_reached');
+reset role;
+update public.test_assignments set reserved_until = now() - interval '1 second'
+where tester_id = (select tester from level_fixture) and test_id::text like 'd0000000-%';
+select pg_temp.level_after(repeat('A', 15));
+set local role authenticated;
+do $$
+begin
+    if not exists(select 1 from public.my_level() where level = 2 and test_limit = 20 and ongoing = 0)
+    then raise exception 'FAIL: experienced level RPC'; end if;
+    for i in 1..20 loop
+        perform public.take_test(('d0000000-0000-0000-0000-' || lpad(i::text, 12, '0'))::uuid);
+    end loop;
+    if not exists(select 1 from public.my_level() where ongoing = 20)
+    then raise exception 'FAIL: experienced count'; end if;
+end $$;
+select pg_temp.expect_error('select public.take_test(''d0000000-0000-0000-0000-000000000021'')', 'limit_reached');
+reset role;
+select pg_temp.level_after(repeat('A', 15) || 'TT');
+set local role authenticated;
+do $$
+begin
+    if not exists(select 1 from public.my_level() where level = 1 and test_limit = 10 and ongoing = 20)
+    then raise exception 'FAIL: demotion removed reservations'; end if;
+    perform public.take_test('d0000000-0000-0000-0000-000000000001');
+end $$;
+select pg_temp.expect_error('select public.take_test(''d0000000-0000-0000-0000-000000000021'')', 'limit_reached');
+reset role;
+do $$
+begin
+    if not exists(select 1 from public.admin_decisions where assignment_id = '90000000-0000-0000-0000-000000000004' and fault = 'tester' and not approved)
+    then raise exception 'FAIL: attribution not recorded'; end if;
+end $$;
+
 rollback;
