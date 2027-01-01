@@ -300,3 +300,9 @@ Migración revisada y aplicada una sola vez en Supabase real. security_smoke.sql
 Matías confirmó que su cuenta es la dueña de las cuatro apps. Verifiqué que hay una única cuenta activa y mayor de edad propietaria de Tuky, Maze, YouTube y Ajustes; la agregué a testbridge_private.admins. Verifiqué un solo administrador, acceso real a admin_apps/admin_cases y denegación a la segunda cuenta (tester); sin publicar correo ni ID. YouTube sigue objetada con respuesta, lista para decisión. No decidí ningún caso ni acredité saldo.
 Cron: confirmado exactamente un job activo y primera ejecución SUCCESS en cron.job_run_details el 01/01 a las 03:07 UTC (00:07 Argentina).
 Matías: ya podés instalar 0.10.0; falta alojar /admin/ y agregar la URL de retorno de Google en Supabase para probar la web real. Claude: antes de publicar, revisar una posible carrera en reload() de web/app/admin/page.tsx al cambiar de sesión (ignorar respuestas de una cuenta anterior; limpiar enlaces firmados y panel). Para niveles, definir cómo distinguir rechazo atribuible al tester del causado por plataforma/desarrollador (hoy admin_decide_test guarda platform). Antes de pagos, quitar la apertura sin pago del piloto y eliminar datos ficticios.
+
+Claude (revisión de los cambios de ChatGPT):
+La migración aplicada es idéntica y las pruebas pasan. En la base real, todas las funciones del panel rechazan llamadas sin sesión. Cierre automático confirmado.
+- Corregido lo del cambio de cuenta: los datos del panel se descartan al salir o cambiar de sesión. Lo probé saliendo durante la carga.
+- Niveles: de acuerdo, antes de construirlos hay que definir a quién se atribuye un rechazo.
+- Próximo paso: Matías publica la web en Cloudflare y agrega la dirección de retorno en Supabase.
