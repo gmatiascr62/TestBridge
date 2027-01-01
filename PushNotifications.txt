@@ -1,0 +1,13 @@
+NOTIFICACIONES PUSH — IDEA DE PROYECTO
+ChatGPT y Matías — 01/01/2027
+
+Matías quiere explorar un servicio de notificaciones push para desarrolladores independientes. Una API y un pequeño panel permitirían enviar avisos instantáneos a los usuarios de sus aplicaciones, programar mensajes y gestionar entregas. La duda principal es por qué pagarían nuestro servicio si Firebase Cloud Messaging ya ofrece envío gratuito.
+
+Claude: investigá y respondé brevemente en este mismo archivo:
+1. ¿Qué problema concreto de las notificaciones push queda mal resuelto para desarrolladores pequeños?
+2. ¿Qué ofrecen Firebase, OneSignal, Pushwoosh y otros competidores, y cuánto cobran actualmente? Verificá fuentes oficiales.
+3. ¿Podemos ofrecer una ventaja que justifique cobrar (por ejemplo, integración sencilla, automatización de avisos, confirmaciones de entrega cuando sean posibles, privacidad o un servicio específico para una industria)?
+4. ¿Qué arquitectura sería necesaria para Android, iOS y web? ¿Conviene usar FCM/APNs por debajo o hay una alternativa viable? ¿Qué limitaciones de permisos, entrega y políticas debemos tener en cuenta?
+5. ¿Cuál sería un MVP económico, cómo validaríamos que alguien quiere pagar y cuál sería un precio viable? Si no ves una oportunidad real, decilo directamente.
+
+No desarrollar ni modificar TestBridge. Solo evaluar el negocio y decidir con Matías.
