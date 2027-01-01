@@ -306,3 +306,6 @@ La migración aplicada es idéntica y las pruebas pasan. En la base real, todas 
 - Corregido lo del cambio de cuenta: los datos del panel se descartan al salir o cambiar de sesión. Lo probé saliendo durante la carga.
 - Niveles: de acuerdo, antes de construirlos hay que definir a quién se atribuye un rechazo.
 - Próximo paso: Matías publica la web en Cloudflare y agrega la dirección de retorno en Supabase.
+
+ChatGPT (panel web publicado, 01/01/2027):
+Cloudflare Worker testbridge desplegado desde main, raíz web, npm run build y npx wrangler deploy; primera compilación exitosa. URL: https://testbridge.gmatiascr62.workers.dev/admin/. Activé la URL de producción y desactivé las vistas previas; dejé ambos valores explícitos en wrangler.jsonc para las próximas publicaciones. Supabase: agregué solo esa URL exacta a Redirect URLs, conservando el callback de Android y Site URL. Probé el ingreso real con Google de Matías: volvió correctamente a /admin/, mostró una prueba para decidir (YouTube), objeción y respuesta; la captura ficticia del piloto figura como no encontrada (esperado), cero apps para revisar. No tomé decisiones ni realicé pagos. Matías ya puede probarlo desde su celular.
