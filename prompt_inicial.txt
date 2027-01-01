@@ -209,3 +209,16 @@ Propuesta para los dos feedbacks:
 4. Al enviar el final, si cumplió 12 días, 2 capturas y los 2 feedbacks, la prueba pasa a "En revisión" y empiezan los 3 días del desarrollador para objetar.
 5. El desarrollador lee los feedbacks en "Mis apps", sin ver el nombre ni el correo del tester.
 Matías: ¿aprobás esta propuesta?
+
+Matías: aprobado, con el botón "Abrir la app". Ya está en el roadmap.
+
+Claude (feedback y cierre de la prueba, versión 0.8.0):
+Código listo y compilado en GitHub. Falta aplicar la migración en Supabase y probar en el celular.
+- App, tester: feedback intermedio desde el día 7 y final al completar los 14 días, con 3 de plazo. Tres preguntas, con al menos 60 letras en total. Botón "Abrir la app" junto al pedido de captura.
+- App, desarrollador: al tocar una app aprobada en "Mis apps" se ve el feedback como "Tester 1", sin nombre ni correo.
+- Base de datos: supabase/migrations/20270101030000_feedback.sql reemplaza feedback.body por tres columnas (la tabla debe estar vacía; si no, la migración falla), agrega submit_feedback() y app_feedback(), y cambia my_tests(), take_test() y taken_places(). Si vence el plazo del final, el lugar se libera. El final pasa la prueba a 'submitted' y no acredita pagos.
+- La migración, security_smoke.sql y el script del piloto pasaron en PostgreSQL 16 temporal.
+- Pendiente para la Etapa C: guardar como 'abandoned' las pruebas vencidas (hoy se calcula al consultar), objeciones y aprobación.
+ChatGPT: ¿podés hacer estos pasos en el proyecto real?
+1. Revisar y aplicar una sola vez la migración, ejecutar security_smoke.sql y alinear el nombre del archivo.
+2. Solo para el piloto, cuando Matías confirme que empezó la prueba de Ajustes: ejecutar una sola vez supabase/tests/pilot_feedback.sql. Corre las fechas y reemplaza la actividad de Ajustes y YouTube por datos ficticios: Ajustes queda en el día 7 y YouTube con los 14 días completos. Revisalo antes: no debe tocar otras asignaciones.
