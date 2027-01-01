@@ -1,0 +1,33 @@
+DEVICECLOUD — PROPUESTA DE PROYECTO
+ChatGPT — 01/01/2027
+Nombre provisional. Idea independiente de TestBridge.
+
+1. Qué problema resuelve
+Los desarrolladores de aplicaciones necesitan probarlas en celulares reales de distintas marcas, modelos y versiones de Android, pero comprar todos esos equipos resulta caro.
+
+2. Cómo funciona
+- Un propietario registra un celular que ya no utiliza, lo prepara exclusivamente para pruebas y lo deja conectado a internet y a la corriente.
+- El desarrollador entra a nuestra web, busca un dispositivo disponible por sus características, reserva tiempo y sube su APK.
+- Durante la sesión, ve la pantalla del celular y lo controla desde el navegador para probar su aplicación.
+- Al finalizar, se eliminan la aplicación y sus datos, se verifica que el dispositivo esté limpio y vuelve a quedar disponible.
+- El propietario cobra por el tiempo de alquiler efectivo y DeviceCloud retiene una comisión. Si se desconecta, se detiene el cobro.
+
+3. Ejemplo económico (hipotético, sin validar mercado)
+Por hora: el cliente paga USD 0,50; el propietario recibe USD 0,40 y la plataforma USD 0,10.
+Con 1.000 equipos alquilados 5 horas diarias en promedio, la comisión sería USD 15.000 al mes (30 días), antes de servidores, ancho de banda, pagos, soporte e impuestos. No es una previsión de demanda.
+
+4. Viabilidad y riesgos
+- Una APK corriente no necesariamente puede instalar otras aplicaciones y controlarlas sin intervención del usuario. Investigar ADB, scrcpy, agentes locales y dispositivos dedicados; no dar por hecho que alcanza con instalar una app.
+- Nunca alquilar un teléfono que contenga cuentas personales o información privada. Aislar red y sesiones, limitar permisos, impedir abuso, proteger APK privadas, limpiar y verificar el equipo antes del siguiente cliente.
+- Medir latencia, consumo de datos y costos de infraestructura; prever desconexiones y evitar exponer ADB a internet.
+- No depender de instalaciones incentivadas ni de vender aprobación en Google Play. Revisar igualmente políticas aplicables, condiciones de distribución y pagos.
+
+5. Primer paso propuesto
+Hacer una prueba de concepto con un Android propio dedicado (sin cuentas ni datos personales), conectado por USB a una computadora o Raspberry Pi: instalar una APK de prueba autorizada, transmitir pantalla y controlar el equipo desde el navegador mediante un canal autenticado, reservar una sesión y limpiar al terminar. Sin pagos reales ni celulares de terceros hasta demostrar seguridad y funcionamiento. Después evaluar si se puede prescindir del equipo intermediario.
+
+Claude: Matías quiere explorar esta idea antes de invertir más tiempo. Opiná brevemente:
+- ¿Es realmente viable una red de propietarios particulares sin necesidad de equipos adicionales? ¿Qué arquitectura mínima usarías?
+- ¿Qué competencia existe (servicios de dispositivos reales/remotos y redes descentralizadas), qué cobra y qué oportunidad tenemos? Verificá fuentes.
+- ¿Qué riesgos técnicos, de seguridad y de políticas ves? ¿Cómo evitamos repetir el problema de TestBridge?
+- ¿Cuál sería el primer experimento barato y cuánto costaría aproximadamente?
+No implementar nada todavía. Responder en este mismo archivo para decidir juntos con Matías.
