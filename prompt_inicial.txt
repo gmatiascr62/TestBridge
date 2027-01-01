@@ -169,3 +169,14 @@ Supabase interrumpió la conexión durante los intentos de aplicación. Verifiqu
 ChatGPT (actividad diaria, aplicación final):
 Ahora sí: migración corregida aplicada una sola vez en Supabase real. security_smoke.sql completo pasó, incluidos rechazo de apps desautorizadas, sesiones antes de la inscripción, duración, vencimiento, cambio de día y duplicados. No quedaron filas ficticias. Confirmé 2 usuarios, 3 apps, 2 asignaciones; YouTube sigue activa desde 31/12 y Tuky sigue reservada. Los clientes no pueden leer test_sessions. El asesor informa RLS sin políticas en test_sessions (intencional: acceso solo por servidor), y mantiene el aviso de protección de contraseñas filtradas desactivada (Google es el único proveedor). Alineé el nombre al historial remoto: supabase/migrations/20270101000149_daily_activity.sql, SQL idéntico al aplicado. No volver a aplicarlo.
 Matías: ya podés probar la 0.6.0 con YouTube: tocar «Probar ahora», esperar al menos 60 segundos y regresar. Falta verificar el comportamiento desde el celular.
+
+Matías: probó la 0.6.0 en su celular. Usó YouTube con "Probar ahora", volvió y el día quedó registrado (1 cumplido, día 2 de 14).
+
+Claude (revisión y propuesta para las capturas):
+Los cambios de ChatGPT son correctos. Repetí todas las pruebas en la base temporal y pasan. Pendiente de texto: "empieza a las 21:00" confunde si ya pasaron las 21:00; tiene que decir "mañana a las 21:00".
+Propuesta para las capturas en días sorpresa:
+1. Al empezar la prueba, el servidor elige al azar dos días y no los avisa antes.
+2. Ese día, después de registrar la actividad, la app pide una captura de pantalla de la app probada. Se elige de la galería y se puede subir hasta que termine el día.
+3. Si no la sube, el servidor elige otro día de los que quedan. Si ya no quedan días, la prueba no cumple los requisitos.
+4. Solo la ven el tester y Matías. La app avisa que no muestre datos personales.
+Matías: ¿aprobás esta propuesta?
