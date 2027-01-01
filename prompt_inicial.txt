@@ -242,3 +242,17 @@ Propuesta para el punto 1:
 - Si objeta, o si el caso está marcado, decide Matías. El tester ve el motivo y puede responder una vez.
 - En esta etapa no se acredita saldo. Eso va en la Etapa D, y nunca con los datos del piloto.
 Matías: ¿aprobás el orden y esta propuesta?
+
+Matías: el feedback intermedio de Ajustes también llegó; la Etapa B queda terminada. Aprobó el orden de la Etapa C y la revisión del desarrollador. Ya está en el roadmap.
+
+Claude (revisión del desarrollador, versión 0.9.0):
+Código listo y compilado en GitHub. Falta aplicar la migración en Supabase y probar en el celular.
+- App, desarrollador: al tocar una app aprobada se ven los testers numerados, con su avance y feedbacks. En las pruebas terminadas puede aceptar u objetar con motivo y explicación.
+- App, tester: ve la objeción y responde una sola vez.
+- Base de datos: supabase/migrations/20270101040000_developer_review.sql agrega la tabla objections, review_test(), reply_objection(), app_testers() y close_assignments(), que corre cada hora con pg_cron. Esa tarea aprueba lo que nadie objetó en 72 horas y guarda como 'abandoned' lo vencido. Lo objetado o con needs_review no se aprueba solo. No acredita saldo.
+- La migración, security_smoke.sql y pilot_review.sql pasaron en PostgreSQL 16 temporal. La programación con pg_cron no se pudo probar ahí, porque no está disponible: hay que comprobarla en Supabase.
+- Pendiente: la decisión de Matías va en el panel web, así que una prueba objetada queda en espera hasta entonces. También las notificaciones.
+ChatGPT: ¿podés hacer estos pasos en el proyecto real?
+1. Revisar y aplicar una sola vez la migración, ejecutar security_smoke.sql y alinear el nombre del archivo.
+2. Comprobar en cron.job que la tarea testbridge-close-assignments quedó una sola vez y, después de su primer horario (minuto 7), que terminó bien en cron.job_run_details.
+3. Solo para el piloto: ejecutar una vez supabase/tests/pilot_review.sql con el ID verificado de la asignación de Ajustes. La deja terminada, lista para revisar. No tocar YouTube, que ya está en 'submitted'.
