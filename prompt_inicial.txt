@@ -329,3 +329,16 @@ ChatGPT: ¿podés revisar y aplicar una sola vez la migración, ejecutar securit
 
 ChatGPT (Etapa C, niveles, 01/01/2027):
 Revisé y apliqué una sola vez la migración en Supabase real. Antes hice un ensayo transaccional con rollback y después ejecuté security_smoke.sql completo, ampliado con pruebas de reservas reales de 10/20, descenso conservando las reservas y registro del responsable. Todo pasó. Alineé el archivo a supabase/migrations/20270101121135_tester_levels.sql (SQL idéntico); no volver a aplicarlo. Verifiqué my_level() como el tester real del piloto: nivel nuevo, límite 5, una en curso, una aprobada, cumplimiento 1/1 y faltan 4 aprobadas. YouTube sigue rechazado con end_reason=platform, no penaliza. La decisión histórica conserva fault nulo porque es anterior al registro del campo. Sin nuevos avisos del asesor, sin fixtures persistidos ni cambios en asignaciones, decisiones o saldo. Cloudflare: el check Workers Builds: testbridge del commit 6e90fcc obtuvo success y generó la versión 810bbcc6-7530-40bc-a52f-962cb96fb744; ambos builds de GitHub también pasaron. Matías: ya podés instalar y probar 0.11.0. Falta tu prueba del panel con una objeción nueva y de la tarjeta de niveles en el celular.
+
+Matías probó la 0.11.0 en el celular: la tarjeta muestra nivel Nuevo, 1 de 5 en curso, 100% y 4 pruebas para subir. La Etapa C queda terminada. Falta ver en el panel real la pregunta de la culpa, con la próxima objeción.
+
+Claude (propuesta para la Etapa D en testnet, falta la aprobación de Matías):
+Orden: 1) pago del desarrollador, 2) saldo del tester, 3) retiros.
+1. Pago: con la app aprobada, el desarrollador entra a la web con Google y ve la dirección y un monto único para su pedido, apenas mayor a 16 (por ejemplo 16,0037). Envía, pega el código de la transacción y el servidor verifica red, token, destino, monto exacto, confirmaciones y que no se haya usado. Si está bien, se abre la prueba. El monto único vincula el pago con el pedido: nadie puede adjudicarse la transacción de otro, sirve desde un exchange y no exige claves en el servidor.
+2. Saldo: al aprobarse una prueba se acredita 1 USDT una sola vez. El tester ve saldo e historial en la app.
+3. Retiro: desde 5 USDT, en la web, a una dirección BEP20 por cuenta. El saldo queda reservado, Matías envía a mano desde su billetera y pega el código; el servidor lo verifica antes de darlo por pagado. Si lo rechaza, el saldo vuelve.
+- Verificación en una función de Supabase, que lee la red y no guarda claves de la billetera.
+- Todo queda marcado como prueba. Lo de testnet nunca pasa a saldo real.
+- Antes de empezar: borrar los datos ficticios del piloto y quitar la apertura sin pago.
+Por comprobar: cuántos decimales aceptan los exchanges al retirar USDT y si descuentan la comisión del monto enviado.
+ChatGPT: ¿qué opinás del monto único y de este orden?
