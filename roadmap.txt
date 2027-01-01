@@ -67,7 +67,7 @@ PASO 5: ANTIFRAUDE Y REGLAS [CERRADO]
 - Una dirección de retiro por cuenta. Si se repite en otra, va a revisión.
 - Matías aprueba cada app antes de mostrarla a los testers.
 - Nadie prueba su propia app ni manipula feedbacks.
-- El desarrollador tiene 3 días para objetar una prueba terminada, con motivo. Si no responde, el tester cobra si cumplió los requisitos.
+- El desarrollador tiene 3 días para objetar una prueba terminada, con motivo (feedback sin sentido, no parece haber usado la app, u otro) y explicación. Un feedback negativo no es motivo. El tester puede responder una vez y decide Matías. Si no responde, el tester cobra si cumplió los requisitos, salvo los casos marcados para revisar.
 - La recompensa la acredita el servidor una sola vez, tras validar la prueba.
 - Retiros manuales, con revisión de operaciones sospechosas.
 - Sanciones: aviso por faltas leves y suspensión por fraude, con apelación. Mientras se apela, el saldo queda retenido. Lo ganado legítimamente no se quita.

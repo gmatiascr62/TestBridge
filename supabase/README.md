@@ -18,6 +18,11 @@ y `balance_movements`.
   escrituras tras verificar identidad y autorización en cada operación.
 - Las capturas van al bucket privado `testbridge-screenshots`. El tester solo puede
   subir una el día que se le pide y ver las suyas; el desarrollador no las ve.
+- `review_test()` permite al desarrollador aceptar u objetar durante 72 horas y
+  `reply_objection()`, al tester, responder una vez. `app_testers()` muestra el avance
+  sin identificar a los testers. `close_assignments()` corre cada hora con `pg_cron`:
+  aprueba lo no objetado y cierra lo vencido. Lo marcado con `needs_review` o
+  `objected_at` lo decide una persona. Nada de esto acredita saldo.
 - `submit_feedback()` recibe el intermedio (días 7 a 14) y el final (hasta 3 días
   después de completar 14 días). El final exige los requisitos y pasa la prueba a
   `submitted`; no acredita pagos. `app_feedback()` se lo muestra al desarrollador

@@ -1030,4 +1030,101 @@ begin
     then raise exception 'FAIL: overdue test keeps its place'; end if;
 end $$;
 
+-- Revision del desarrollador. Cuatro pruebas terminadas del usuario 9, desarrollador 7.
+delete from public.feedback where assignment_id = '80000000-0000-0000-0000-000000000001';
+delete from public.test_assignments where id = '80000000-0000-0000-0000-000000000001';
+insert into public.test_assignments(id, test_id, developer_id, tester_id, status, enrolled_at, submitted_at)
+select ('90000000-0000-0000-0000-00000000000' || n)::uuid, t.id, t.owner_id, p.id, 'submitted',
+       now() - interval '18 days', now() - interval '71 hours'
+from generate_series(2, 5) n
+join public.tests t on t.id = ('70000000-0000-0000-0000-00000000000' || n)::uuid
+cross join public.profiles p where p.auth_user_id = '10000000-0000-0000-0000-000000000009';
+-- La 3 tiene evidencia alternativa sin aviso del desarrollador: decide una persona.
+insert into public.check_ins(assignment_id, enrolled_on, activity_date, session_seconds, status, validated_at, needs_review)
+select id, enrolled_on, enrolled_on, 60, 'accepted', now(), true
+from public.test_assignments where id = '90000000-0000-0000-0000-000000000003';
+
+set local role anon;
+select pg_temp.expect_error('select public.' || f, 'permission denied for function ' || split_part(f, '(', 1))
+from unnest(array['review_test(''90000000-0000-0000-0000-000000000002'', true)',
+    'reply_objection(''70000000-0000-0000-0000-000000000002'', ''x'')',
+    'app_testers(''60000000-0000-0000-0000-000000000001'')']) f;
+reset role;
+set local role authenticated;
+-- Ni el tester ni otro desarrollador pueden revisar; nadie puede forzar el cierre.
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-0000000000' || u, true),
+       pg_temp.expect_error('select public.review_test(''90000000-0000-0000-0000-000000000002'', true)', 'review_closed')
+from unnest(array['03', '09']) u;
+select pg_temp.expect_error('select testbridge_private.close_assignments()', 'permission denied for function close_assignments');
+select pg_temp.expect_error('insert into public.objections(assignment_id, reason, details)
+    values (''90000000-0000-0000-0000-000000000002'', ''other'', repeat(''x'', 30))', 'permission denied for table objections');
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000009', true);
+do $$
+begin
+    if exists(select 1 from public.app_testers('60000000-0000-0000-0000-000000000001'))
+    then raise exception 'FAIL: tester can list testers'; end if;
+end $$;
+select pg_temp.expect_error('select public.reply_objection(''70000000-0000-0000-0000-000000000004'', ''Si use la app.'')', 'reply_closed');
+
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000007', true);
+select public.review_test('90000000-0000-0000-0000-000000000002', true);
+select public.review_test('90000000-0000-0000-0000-000000000003', true);
+select pg_temp.expect_error(c, 'objection_incomplete') from unnest(array[
+    'select public.review_test(''90000000-0000-0000-0000-000000000004'', false)',
+    'select public.review_test(''90000000-0000-0000-0000-000000000004'', false, ''negativo'', repeat(''x'', 30))',
+    'select public.review_test(''90000000-0000-0000-0000-000000000004'', false, ''other'', '' corto '')']) c;
+select public.review_test('90000000-0000-0000-0000-000000000004', false, 'meaningless_feedback',
+    'Las respuestas son letras al azar.');
+select pg_temp.expect_error('select public.review_test(''90000000-0000-0000-0000-00000000000' || n || chr(39) || ', true)', 'review_closed')
+from generate_series(2, 4) n;
+do $$
+begin
+    if (select string_agg(status, ',' order by assignment_id) from public.app_testers('60000000-0000-0000-0000-000000000001')
+        where assignment_id::text like '9%') <> 'approved,submitted,submitted,submitted'
+       or (select count(*) from public.app_testers('60000000-0000-0000-0000-000000000001') where can_review) <> 1
+    then raise exception 'FAIL: developer review'; end if;
+end $$;
+-- El tester ve el motivo y responde una sola vez.
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000009', true);
+select pg_temp.expect_error('select public.reply_objection(''70000000-0000-0000-0000-000000000004'', ''no'')', 'reply_short');
+select public.reply_objection('70000000-0000-0000-0000-000000000004', 'Si use la app, fue un error.');
+select pg_temp.expect_error('select public.reply_objection(''70000000-0000-0000-0000-000000000004'', ''Otra respuesta.'')', 'reply_closed');
+do $$
+begin
+    if not exists(select 1 from public.my_tests() where objection_reason = 'meaningless_feedback'
+                  and objection_reply is not null and status = 'submitted')
+    then raise exception 'FAIL: objection not visible to tester'; end if;
+end $$;
+-- Un tercero no ve la objecion.
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000003', true);
+do $$
+begin
+    if exists(select 1 from public.objections) then raise exception 'FAIL: objection leaked'; end if;
+end $$;
+reset role;
+
+-- A los 3 dias se aprueba solo lo que nadie objeto ni quedo marcado.
+update public.test_assignments set submitted_at = now() - interval '72 hours'
+where id::text like '90000000-%' and status = 'submitted' and developer_accepted_at is null;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000007', true);
+select pg_temp.expect_error('select public.review_test(''90000000-0000-0000-0000-000000000005'', true)', 'review_closed');
+reset role;
+update public.test_assignments set submitted_at = now() - interval '73 hours', developer_accepted_at = null
+where id = '90000000-0000-0000-0000-000000000003';
+update public.test_assignments set enrolled_at = now() - interval '408 hours'
+where test_id = '70000000-0000-0000-0000-000000000004'
+  and tester_id = current_setting('testbridge.daily_tester')::uuid;
+select testbridge_private.close_assignments();
+do $$
+begin
+    if (select string_agg(status, ',' order by id) from public.test_assignments where id::text like '90000000-%')
+       <> 'approved,submitted,submitted,approved'
+       or not exists(select 1 from public.test_assignments where test_id = '70000000-0000-0000-0000-000000000004'
+                     and tester_id = current_setting('testbridge.daily_tester')::uuid
+                     and status = 'abandoned' and end_reason = 'tester')
+       or exists(select 1 from public.balance_movements where assignment_id::text like '90000000-%')
+    then raise exception 'FAIL: automatic closing'; end if;
+end $$;
+
 rollback;
