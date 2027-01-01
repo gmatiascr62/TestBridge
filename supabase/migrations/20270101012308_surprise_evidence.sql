@@ -44,13 +44,13 @@ begin
     end if;
     select 2
         - (select count(*) from public.check_ins
-            where assignment_id = p_assignment and screenshot_path is not null)
+            where assignment_id = p_assignment and status = 'accepted' and screenshot_path is not null)
         - (select count(*) from public.evidence_requests r
             where r.assignment_id = p_assignment and r.requested_on >= v_today
               and not exists (select 1 from public.check_ins c
                               where c.assignment_id = p_assignment
                                 and c.activity_date = r.requested_on
-                                and c.screenshot_path is not null))
+                                and c.status = 'accepted' and c.screenshot_path is not null))
       into v_missing;
     if v_missing <= 0 then
         return;
@@ -92,7 +92,7 @@ update storage.buckets
 create function testbridge_private.can_upload_screenshot(object_name text)
 returns boolean language sql volatile security definer set search_path = ''
 as $$
-    select case when object_name ~ '^[0-9a-f-]{36}/[0-9a-f-]{36}[.]jpg$' then
+    select case when object_name ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}[.]jpg$' then
         testbridge_private.evidence_due(split_part(object_name, '/', 1)::uuid)
         and (select count(*) from storage.objects o
              where o.bucket_id = 'testbridge-screenshots'
@@ -141,10 +141,13 @@ begin
     if v_alternative and char_length(btrim(coalesce(p_note, ''))) not between 20 and 1000 then
         raise exception 'note_required' using errcode = '22023';
     end if;
-    if not exists (
+    -- Una carga vieja no puede pasar por la evidencia de otro dia.
+    if p_path is null or p_path !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}[.]jpg$'
+       or not exists (
         select 1 from storage.objects
         where bucket_id = 'testbridge-screenshots' and name = p_path
           and starts_with(name, v_assignment::text || '/')
+          and (created_at at time zone 'UTC')::date = (now() at time zone 'UTC')::date
     ) then
         raise exception 'screenshot_missing' using errcode = '22023';
     end if;

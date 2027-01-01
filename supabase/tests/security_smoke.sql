@@ -816,6 +816,18 @@ reset role;
 insert into public.evidence_requests(assignment_id, requested_on)
 values (current_setting('testbridge.evidence_assignment')::uuid, (now() at time zone 'UTC')::date);
 
+-- Un archivo subido otro dia no puede completar el pedido de hoy.
+select set_config('testbridge.old_shot', current_setting('testbridge.evidence_assignment')
+    || '/50000000-0000-0000-0000-000000000013.jpg', true);
+insert into storage.objects(bucket_id, name, created_at)
+values ('testbridge-screenshots', current_setting('testbridge.old_shot'), now() - interval '1 day');
+
+set local role anon;
+select pg_temp.expect_error(format('select public.submit_evidence(%L, %L)',
+    '70000000-0000-0000-0000-000000000001', current_setting('testbridge.shot')),
+    'permission denied for function submit_evidence');
+reset role;
+
 -- Ni otro tester ni el desarrollador pueden subirla o enviarla.
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-0000000000' || u, true),
@@ -833,6 +845,13 @@ begin
 end $$;
 select pg_temp.expect_error(format('select public.submit_evidence(%L, %L)',
     '70000000-0000-0000-0000-000000000001', current_setting('testbridge.shot')), 'screenshot_missing');
+select pg_temp.expect_error(format('select public.submit_evidence(%L, %L)',
+    '70000000-0000-0000-0000-000000000001', current_setting('testbridge.old_shot')), 'screenshot_missing');
+do $$
+begin
+    if testbridge_private.can_upload_screenshot(repeat('-', 36) || '/' || repeat('-', 36) || '.jpg')
+    then raise exception 'FAIL: malformed path allowed'; end if;
+end $$;
 insert into storage.objects(bucket_id, name) values ('testbridge-screenshots', current_setting('testbridge.shot'));
 select pg_temp.expect_error(format('select public.submit_evidence(%L, %L, true, %L)',
     '70000000-0000-0000-0000-000000000001', current_setting('testbridge.shot'), ' corto '), 'note_required');
@@ -856,6 +875,25 @@ begin
     if exists(select 1 from storage.objects where name = current_setting('testbridge.shot'))
     then raise exception 'FAIL: developer can see screenshot'; end if;
 end $$;
+-- Un tester ajeno y anon tampoco pueden leer la evidencia de otro.
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000009', true);
+do $$
+begin
+    if exists(select 1 from storage.objects where name = current_setting('testbridge.shot'))
+    then raise exception 'FAIL: other tester can read screenshot'; end if;
+end $$;
+reset role;
+set local role anon;
+do $$
+begin
+    begin
+        if exists(select 1 from storage.objects where name = current_setting('testbridge.shot'))
+        then raise exception 'FAIL: anon can read screenshot'; end if;
+    exception when insufficient_privilege then null;
+    end;
+end $$;
+reset role;
+set local role authenticated;
 -- Publicar avisando que la app bloquea las capturas.
 select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000009', true);
 select set_config('testbridge.icon', (select id::text from public.profiles)
