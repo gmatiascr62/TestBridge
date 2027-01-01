@@ -1308,12 +1308,18 @@ begin
         -- Otra aprobada sin llegar a 90% no sube ni baja.
         (repeat('A', 15) || 'TTA', '1 10 16 16/18 2'),
         (repeat('A', 15) || 'TTAAA', '2 20 18 18/20 -'),
-        (repeat('A', 15) || 'TTT', '0 5 15 15/18 15'),
+        (repeat('A', 15) || 'TTT', '0 5 15 15/18 18'),
         -- Lo anterior a las ultimas 20 ya no pesa.
         ('TTTT' || repeat('A', 20), '2 20 20 20/20 -')
     ) x(r, expected) loop
         if v.got <> v.expected then
             raise exception 'FAIL: level % expected % got %', v.r, v.expected, v.got;
+        end if;
+        -- Con las que dice que faltan, sube; con una menos, no.
+        if split_part(v.got, ' ', 5) <> '-' and (
+            left(pg_temp.level_after(v.r || repeat('A', split_part(v.got, ' ', 5)::integer)), 1) <= left(v.got, 1)
+            or left(pg_temp.level_after(v.r || repeat('A', split_part(v.got, ' ', 5)::integer - 1)), 1) > left(v.got, 1)) then
+            raise exception 'FAIL: missing tests for %', v.r;
         end if;
     end loop;
 end $$;

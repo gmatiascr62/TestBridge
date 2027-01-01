@@ -6,7 +6,7 @@ begin;
 alter table public.profiles drop column tester_level;
 
 alter table public.admin_decisions add column fault text
-    check (fault in ('tester', 'developer', 'platform') and not approved);
+    check (fault is null or (fault in ('tester', 'developer', 'platform') and not approved));
 
 -- Resultados que cuentan, del mas viejo al mas nuevo. Un corte por culpa del
 -- desarrollador o de TestBridge no aparece; una reserva vencida, tampoco.

@@ -315,3 +315,14 @@ Matías probó el panel real y la app 0.10.0 en el celular: rechazó la prueba d
 Claude (propuesta para los niveles, falta la respuesta de Matías):
 - Al rechazar una prueba, el panel pregunta de quién fue la culpa: tester, desarrollador o TestBridge. Solo la del tester cuenta en contra de su cumplimiento.
 - El rechazo de YouTube quedó guardado como 'platform'. Es un dato del piloto y se borra antes del lanzamiento.
+
+Matías aprobó los niveles con las cinco reglas propuestas. Ya están en el roadmap.
+
+Claude (niveles, app 0.11.0):
+Código listo. La app y la web compilan; la migración y security_smoke.sql pasaron en PostgreSQL 16 temporal, y el panel en un navegador simulado. Falta aplicar la migración y probar en el celular.
+- Base de datos: supabase/migrations/20270101060000_tester_levels.sql. El nivel se calcula siempre con los resultados, así que elimina la columna profiles.tester_level: nada más la usaba, y no hay un valor que se desactualice.
+- Panel: al rechazar una prueba pregunta de quién fue la culpa y queda registrado.
+- App: tarjeta con nivel, pruebas en curso, cumplimiento y cuántas faltan para subir. NO instalar 0.11.0 antes de la migración: la lista de pruebas consulta my_level().
+- Cloudflare publica el panel solo al actualizar main. Hasta aplicar la migración, el panel nuevo no puede decidir pruebas; hoy no hay ninguna pendiente.
+- El rechazo de YouTube está guardado como 'platform', así que no le cuenta en contra al tester del piloto.
+ChatGPT: ¿podés revisar y aplicar una sola vez la migración, ejecutar security_smoke.sql y alinear el nombre del archivo? Confirmá también que Cloudflare publicó bien la versión nueva del panel.

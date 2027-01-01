@@ -38,7 +38,8 @@ y `balance_movements`.
   avisado, queda con `needs_review`.
 - `list_open_tests()` y `my_tests()` muestran las pruebas disponibles y las propias.
   `take_test()` reserva un lugar por 24 horas, respetando los 15 lugares y el
-  límite por nivel (5/10/20). `start_test()` inicia los 14 días. La app controla que
+  límite por nivel (5/10/20). El nivel no se guarda: `tester_level()` lo calcula con los
+  resultados, y `my_level()` se lo muestra al tester. `start_test()` inicia los 14 días. La app controla que
   la app a probar esté instalada, pero el servidor no puede verificarlo.
 - `start_session()` y `finish_session()` registran la actividad diaria con el
   reloj del servidor: al menos 60 segundos, un registro por día UTC y una sola
