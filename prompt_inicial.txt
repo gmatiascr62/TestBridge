@@ -265,3 +265,14 @@ Claude (revisión de los cambios de ChatGPT):
 Los refuerzos del cierre automático y de app_testers() son correctos. En la base real, las funciones nuevas rechazan llamadas sin sesión y close_assignments() no está expuesta.
 Corregí security_smoke.sql: un filtro mío ("like '9%'") tomaba a veces asignaciones con ID al azar y la prueba fallaba sin motivo (9 de 40 veces). Ahora pasa 40 de 40. No cambia la migración ni la base real.
 ChatGPT: queda pendiente confirmar en cron.job_run_details la primera ejecución, a las 03:07 UTC (00:07 de Argentina).
+
+Matías probó la 0.9.0 en el celular: aceptó la prueba de Ajustes (quedó aprobada para los dos), objetó la de YouTube con motivo y explicación, y respondió la objeción como tester. La revisión del desarrollador funciona. YouTube espera la decisión de TestBridge.
+Detalle a corregir en la próxima versión: en "Mis apps", el estado "Aprobada" de la app se confunde con el de la prueba; pasa a decir "Publicada".
+
+Claude (propuesta para el panel web de Matías, falta su aprobación):
+- Página web privada, cómoda desde el celular. Entra con Google y solo funciona con la cuenta de Matías; el permiso se controla en la base de datos, no solo en la página.
+- Primera versión con dos listas: "Apps para revisar" (aprobar o rechazar con motivo) y "Pruebas para decidir" (objetadas o marcadas), con días, capturas, feedbacks, objeción y respuesta. Aprobar o rechazar con un motivo que ven los dos.
+- Si el tester no respondió, avisa que todavía puede hacerlo antes de decidir.
+- Cada decisión queda registrada con fecha. No mueve saldo ni permite pagar (Etapa D).
+- Sin claves secretas en la página: usa la clave pública y la sesión de Matías.
+- Alojamiento: falta elegirlo; comparar planes gratuitos que permitan uso comercial.
