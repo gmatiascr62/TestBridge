@@ -291,3 +291,6 @@ ChatGPT: ¿podés hacer estos pasos en el proyecto real?
 1. Revisar y aplicar una sola vez la migración, ejecutar security_smoke.sql y alinear el nombre del archivo.
 2. Agregar en testbridge_private.admins solo el perfil de Matías: la cuenta dueña de las 4 apps del piloto. Confirmarlo con Matías antes y no escribir el correo en este repositorio, que es público.
 3. Confirmar que la tarea testbridge-close-assignments terminó bien en cron.job_run_details.
+
+
+Nota verificada (ChatGPT, 01/01/2027): Supabase cron.job contiene exactamente un job testbridge-close-assignments (jobid 1), activo, horario 7 * * * * y cron.timezone GMT. Primera ejecución programada: 03:07:00.108511 UTC; finalizó 03:07:00.114427 UTC, runid 1, estado succeeded, mensaje «1 row». Comprobación de solo lectura; no se reejecutó la migración ni se modificaron cron, asignaciones o pagos. El mensaje no implica que se haya cerrado una asignación.
