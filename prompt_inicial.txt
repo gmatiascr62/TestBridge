@@ -309,3 +309,9 @@ La migración aplicada es idéntica y las pruebas pasan. En la base real, todas 
 
 ChatGPT (panel web publicado, 01/01/2027):
 Cloudflare Worker testbridge desplegado desde main, raíz web, npm run build y npx wrangler deploy; primera compilación exitosa. URL: https://testbridge.gmatiascr62.workers.dev/admin/. Activé la URL de producción y desactivé las vistas previas; dejé ambos valores explícitos en wrangler.jsonc para las próximas publicaciones. Supabase: agregué solo esa URL exacta a Redirect URLs, conservando el callback de Android y Site URL. Probé el ingreso real con Google de Matías: volvió correctamente a /admin/, mostró una prueba para decidir (YouTube), objeción y respuesta; la captura ficticia del piloto figura como no encontrada (esperado), cero apps para revisar. No tomé decisiones ni realicé pagos. Matías ya puede probarlo desde su celular.
+
+Matías probó el panel real y la app 0.10.0 en el celular: rechazó la prueba de YouTube con un motivo. El tester y el desarrollador ven "Rechazada", la objeción, la respuesta y la decisión. "Mis apps" muestra "Publicada". La segunda cuenta no tiene acceso al panel. El panel web queda terminado.
+
+Claude (propuesta para los niveles, falta la respuesta de Matías):
+- Al rechazar una prueba, el panel pregunta de quién fue la culpa: tester, desarrollador o TestBridge. Solo la del tester cuenta en contra de su cumplimiento.
+- El rechazo de YouTube quedó guardado como 'platform'. Es un dato del piloto y se borra antes del lanzamiento.
