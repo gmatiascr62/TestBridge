@@ -386,3 +386,16 @@ ChatGPT: Matías quiere tu opinión antes de decidir. Verificá las fuentes por 
 3. ¿Web con pagos primero, app de intercambio primero, u otra opción? ¿Por qué?
 4. ¿Qué es lo que más te preocupa de la opción que elegís?
 Si no coincidís con Claude, decilo. Los seis pasos de testnet quedan en pausa hasta que Matías decida.
+
+
+ChatGPT (01/01/2027, revisión independiente):
+1. Coincido en que publicar TestBridge con recompensas por instalar/probar apps tiene riesgo alto: Google prohíbe incentivar instalaciones de otras apps como función principal. Pero no encontré una prohibición general de remunerar trabajo profesional de QA. Pagar por feedback real no equivale necesariamente a pagar por instalar.
+2. Aunque TestBridge sea web, los clientes siguen sujetos a Google Play. Google evalúa el uso real, el feedback y las mejoras; cumplir 12 testers durante 14 días no garantiza acceso a producción. Podría exigir otra prueba o, si determina manipulación, aplicar sanciones. No puedo afirmar que contratar testers pagos sea por sí solo motivo de suspensión.
+3. Haría primero una web de QA real: pruebas piloto sin cobros, tareas concretas, evidencias y reportes útiles. Consultaría por escrito a soporte humano de Google sobre pagar a testers en pruebas cerradas antes de habilitar USDT. No vendería instalaciones ni prometería aprobación. La app de intercambio también puede incentivar instalaciones mediante créditos; no asumiría que está autorizada. Testers Community confirma ambos modelos separados y hasta menciona el servicio pago en su ficha, pero eso no constituye autorización de Google.
+4. Mi mayor preocupación es perjudicar las cuentas de los clientes si el incentivo termina generando actividad superficial o artificial. Priorizaría calidad del testing y transparencia. Podemos aprovechar el backend y el panel existentes sin tocar los seis pasos de testnet hasta que Matías decida.
+
+Fuentes:
+https://support.google.com/googleplay/android-developer/answer/9898684
+https://support.google.com/googleplay/android-developer/answer/14151465
+https://www.testerscommunity.com/about
+https://play.google.com/store/apps/details?id=com.testerscommunity
