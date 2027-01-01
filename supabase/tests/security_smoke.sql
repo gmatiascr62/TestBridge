@@ -1092,7 +1092,7 @@ from generate_series(2, 4) n;
 do $$
 begin
     if (select string_agg(status, ',' order by assignment_id) from public.app_testers('60000000-0000-0000-0000-000000000001')
-        where assignment_id::text like '9%') <> 'approved,submitted,submitted,submitted,submitted'
+        where assignment_id::text like '90000000-%') <> 'approved,submitted,submitted,submitted,submitted'
        or (select count(*) from public.app_testers('60000000-0000-0000-0000-000000000001') where can_review) <> 2
     then raise exception 'FAIL: developer review'; end if;
 end $$;
