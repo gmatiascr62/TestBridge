@@ -23,6 +23,11 @@ y `balance_movements`.
   sin identificar a los testers. `close_assignments()` corre cada hora con `pg_cron`:
   aprueba lo no objetado y cierra lo vencido. Lo marcado con `needs_review` o
   `objected_at` lo decide una persona. Nada de esto acredita saldo.
+- Panel web (`web/`): `admin_apps()` y `admin_cases()` listan lo pendiente;
+  `admin_decide_app()` y `admin_decide_test()` guardan la decisión y la registran en
+  `admin_decisions`. Solo funcionan para los perfiles de `testbridge_private.admins`,
+  que se cargan a mano. En el piloto, aprobar una app abre su prueba sin pago; en la
+  Etapa D debe abrirla el pago confirmado.
 - `submit_feedback()` recibe el intermedio (días 7 a 14) y el final (hasta 3 días
   después de completar 14 días). El final exige los requisitos y pasa la prueba a
   `submitted`; no acredita pagos. `app_feedback()` se lo muestra al desarrollador

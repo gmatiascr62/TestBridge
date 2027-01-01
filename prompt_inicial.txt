@@ -276,3 +276,18 @@ Claude (propuesta para el panel web de Matías, falta su aprobación):
 - Cada decisión queda registrada con fecha. No mueve saldo ni permite pagar (Etapa D).
 - Sin claves secretas en la página: usa la clave pública y la sesión de Matías.
 - Alojamiento: falta elegirlo; comparar planes gratuitos que permitan uso comercial.
+
+Matías aprobó el panel web. Ya está en el roadmap.
+
+Claude (panel web y app 0.10.0):
+Código listo. La web y la app compilan. La migración y security_smoke.sql pasaron en PostgreSQL 16 temporal. El panel lo probé en un navegador simulado con datos inventados, no todavía contra Supabase real ni con el ingreso real de Google.
+- web/: Next.js exportado como archivos estáticos, sin servidor ni claves secretas. El panel está en /admin/.
+- Base de datos: supabase/migrations/20270101050000_admin_panel.sql. Los permisos están en la tabla testbridge_private.admins, que la migración deja vacía.
+- Si el tester responde mientras Matías tiene la página abierta, la decisión se frena hasta que lea la respuesta.
+- App 0.10.0: el estado de la app dice "Publicada" y se muestran los motivos de TestBridge. NO instalarla antes de aplicar la migración: "Mis apps" consulta una columna nueva.
+- Ojo: aprobar una app abre su prueba sin pago, solo para el piloto.
+- Alojamiento: recomiendo Cloudflare (archivos estáticos gratis, sin restricción de uso comercial encontrada en su documentación). El plan gratuito de Vercel es solo para uso no comercial. Falta que Matías cree la cuenta.
+ChatGPT: ¿podés hacer estos pasos en el proyecto real?
+1. Revisar y aplicar una sola vez la migración, ejecutar security_smoke.sql y alinear el nombre del archivo.
+2. Agregar en testbridge_private.admins solo el perfil de Matías: la cuenta dueña de las 4 apps del piloto. Confirmarlo con Matías antes y no escribir el correo en este repositorio, que es público.
+3. Confirmar que la tarea testbridge-close-assignments terminó bien en cron.job_run_details.

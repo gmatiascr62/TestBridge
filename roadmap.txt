@@ -65,7 +65,7 @@ PASO 5: ANTIFRAUDE Y REGLAS [CERRADO]
 - El sistema marca casos sospechosos (multicuentas, capturas repetidas, actividad rara). Matías decide desde el panel, sin sanciones automáticas.
 - Compartir dispositivo o conexión no bloquea por sí solo.
 - Una dirección de retiro por cuenta. Si se repite en otra, va a revisión.
-- Matías aprueba cada app antes de mostrarla a los testers.
+- Matías aprueba cada app antes de mostrarla a los testers, desde el panel web. Solo entra su cuenta. Rechazar una app, o decidir una prueba objetada o marcada, exige un motivo que leen los involucrados. Una prueba sin los mínimos no se puede aprobar. Cada decisión queda registrada y no se puede cambiar desde el panel.
 - Nadie prueba su propia app ni manipula feedbacks.
 - El desarrollador tiene 3 días para objetar una prueba terminada, con motivo (feedback sin sentido, no parece haber usado la app, u otro) y explicación. Un feedback negativo no es motivo. El tester puede responder una vez y decide Matías. Si no responde, el tester cobra si cumplió los requisitos, salvo los casos marcados para revisar.
 - La recompensa la acredita el servidor una sola vez, tras validar la prueba.
@@ -94,5 +94,5 @@ CONSTRUCCIÓN [PENDIENTE]
 - Etapa A: base de datos, inicio de sesión y app vacía que compile en GitHub.
 - Etapa B: publicar, elegir y probar apps, con check-in, capturas y feedback.
 - Etapa C: panel de administración, niveles y objeciones.
-- Etapa D: pagos y retiros en testnet.
+- Etapa D: pagos y retiros en testnet. Recordar: en el piloto, aprobar una app abre la prueba sin pago; acá pasa a abrirla el pago confirmado.
 - Etapa E: piloto con 15 testers y prueba cerrada de TestBridge en Google Play.
