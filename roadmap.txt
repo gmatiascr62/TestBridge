@@ -97,5 +97,9 @@ CONSTRUCCIÓN [PENDIENTE]
 - Etapa A: base de datos, inicio de sesión y app vacía que compile en GitHub.
 - Etapa B: publicar, elegir y probar apps, con check-in, capturas y feedback.
 - Etapa C: panel de administración, niveles y objeciones.
-- Etapa D: pagos y retiros en testnet. Recordar: en el piloto, aprobar una app abre la prueba sin pago; acá pasa a abrirla el pago confirmado.
+- Etapa D: pagos y retiros en testnet, en este orden:
+  1. Pago del desarrollador en la web (/pagos/). Cada pedido tiene un monto único, apenas mayor a 16 USDT, que lo identifica. El desarrollador pega el código de la transacción y el servidor verifica red, token, destino, monto exacto, confirmaciones, fecha y que no se haya usado. El pago confirmado abre la prueba; aprobar la app ya no la abre.
+  2. Saldo del tester: 1 USDT por prueba aprobada, una sola vez, con historial en la app.
+  3. Retiros desde 5 USDT en la web, a una dirección BEP20 por cuenta. El saldo queda reservado, Matías envía a mano y pega el código, y el servidor lo verifica. Si se rechaza, el saldo vuelve.
+  Antes de empezar se borran los datos ficticios del piloto. Lo de testnet nunca pasa a saldo real.
 - Etapa E: piloto con 15 testers y prueba cerrada de TestBridge en Google Play.

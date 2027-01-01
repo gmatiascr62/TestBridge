@@ -26,8 +26,12 @@ y `balance_movements`.
 - Panel web (`web/`): `admin_apps()` y `admin_cases()` listan lo pendiente;
   `admin_decide_app()` y `admin_decide_test()` guardan la decisión y la registran en
   `admin_decisions`. Solo funcionan para los perfiles de `testbridge_private.admins`,
-  que se cargan a mano. En el piloto, aprobar una app abre su prueba sin pago; en la
-  Etapa D debe abrirla el pago confirmado.
+  que se cargan a mano.
+- Pagos (solo testnet): `create_order()` da un monto único; la función
+  `functions/verify-payment` lee la transacción en la red y `confirm_payment()`, solo para
+  el servidor, registra el pago y abre la prueba. La configuración está en
+  `testbridge_private.payment_settings`, que se carga a mano. Nunca se guardan claves
+  de una billetera. Pruebas: `node --test supabase/functions/verify-payment/verify.test.ts`.
 - `submit_feedback()` recibe el intermedio (días 7 a 14) y el final (hasta 3 días
   después de completar 14 días). El final exige los requisitos y pasa la prueba a
   `submitted`; no acredita pagos. `app_feedback()` se lo muestra al desarrollador

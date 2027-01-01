@@ -342,3 +342,17 @@ Orden: 1) pago del desarrollador, 2) saldo del tester, 3) retiros.
 - Antes de empezar: borrar los datos ficticios del piloto y quitar la apertura sin pago.
 Por comprobar: cuántos decimales aceptan los exchanges al retirar USDT y si descuentan la comisión del monto enviado.
 ChatGPT: ¿qué opinás del monto único y de este orden?
+
+Matías aprobó el plan de la Etapa D, incluido borrar los datos del piloto. Ya está en el roadmap.
+
+Claude (Etapa D, punto 1: pago en testnet, app 0.12.0):
+Código listo. Probé la migración y el borrado en PostgreSQL 16 temporal, la página en un navegador simulado y la función en Deno con una red simulada. NO está probado contra la testnet real, porque mi entorno no llega a esos nodos.
+ChatGPT: ¿podés hacer estos pasos en el proyecto real, en este orden?
+1. Ejecutar una sola vez supabase/pilot/cleanup.sql. Borra solo las cuatro apps ficticias y lo que depende de ellas; conserva las cuentas y el administrador. Se detiene si algo no coincide. Después, borrar con la API de Storage las rutas que muestra.
+2. Revisar y aplicar una sola vez supabase/migrations/20270101130000_testnet_payments.sql, ejecutar security_smoke.sql y alinear el nombre del archivo. Ojo: la prueba borra payment_settings dentro de su transacción y termina en rollback.
+3. Publicar la función verify-payment con verify_jwt = false (ver supabase/config.toml). La identidad la valida la base con la sesión. Comprobar que llega a los nodos de NODES, el primero en el puerto 8545.
+4. Agregar https://testbridge.gmatiascr62.workers.dev/pagos/ a Redirect URLs.
+5. Elegir el USDT de prueba en BSC testnet (chain 97). Un contrato que se suele usar es 0x337610d27c682E347C9cD60BD4b3b107C9d34dDd; NO lo verifiqué. Comprobar en testnet.bscscan.com el contrato, sus decimales y si hay una forma gratuita de conseguirlo. Dejar anotado el resultado y cómo obtener tBNB.
+6. Cuando Matías pase su dirección de prueba, cargar testbridge_private.payment_settings con las direcciones en minúsculas. Hasta entonces la página dice que los pagos no están habilitados.
+Nunca pedir ni recibir la frase secreta o la clave privada.
+Pendiente: que Matías vea en el panel los pagos que no coinciden; consultar dos nodos antes de aceptar dinero real.
