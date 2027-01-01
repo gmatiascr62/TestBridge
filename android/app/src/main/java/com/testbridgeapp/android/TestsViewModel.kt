@@ -50,7 +50,11 @@ sealed interface TestProgress {
         val finalFrom: OffsetDateTime,
         val finalUntil: OffsetDateTime,
     ) : TestProgress
-    data class Finished(val status: String) : TestProgress
+    data class Finished(
+        val status: String,
+        val reviewUntil: OffsetDateTime?,
+        val objection: Objection?,
+    ) : TestProgress
 }
 
 data class TestItem(
@@ -168,7 +172,11 @@ class TestsViewModel(application: Application) : AndroidViewModel(application) {
                     finalFrom = OffsetDateTime.parse(row.getString("final_from")),
                     finalUntil = OffsetDateTime.parse(row.getString("final_until")),
                 )
-                else -> TestProgress.Finished(row.getString("status"))
+                else -> TestProgress.Finished(
+                    status = row.getString("status"),
+                    reviewUntil = row.text("review_until")?.let(OffsetDateTime::parse),
+                    objection = row.objection(),
+                )
             }
         }
         val open = parse(client.postgrest.rpc("list_open_tests").data) { row ->
@@ -274,6 +282,25 @@ class TestsViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun replyObjection(test: TestItem, reply: String) {
+        if (reply.trim().length < 10) {
+            mutableState.update { it.copy(error = R.string.objection_reply_short) }
+            return
+        }
+        perform {
+            val client = requireNotNull(supabase)
+            client.awaitSession()
+            client.postgrest.rpc(
+                "reply_objection",
+                buildJsonObject {
+                    put("p_test_id", test.id)
+                    put("p_reply", reply.trim())
+                },
+            )
+            mutableState.update { it.copy(notice = R.string.objection_reply_sent) }
+        }
+    }
+
     private fun Bitmap.toJpeg(): ByteArray = ByteArrayOutputStream().use {
         compress(Bitmap.CompressFormat.JPEG, 85, it)
         it.toByteArray()
@@ -367,6 +394,7 @@ class TestsViewModel(application: Application) : AndroidViewModel(application) {
             "test_full" in message -> R.string.test_error_full
             "limit_reached" in message -> R.string.test_error_limit
             "reservation_expired" in message -> R.string.test_error_expired
+            "reply_closed" in message -> R.string.objection_reply_closed
             "feedback_closed" in message -> R.string.feedback_error_closed
             "feedback_short" in message -> R.string.feedback_error_short
             "requirements_missing" in message -> R.string.feedback_requirements_missing

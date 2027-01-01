@@ -179,7 +179,8 @@ private fun TestDetail(test: TestItem, state: TestsState, viewModel: TestsViewMo
         }
         is TestProgress.Active -> DailyActivity(test, progress, state, viewModel)
         is TestProgress.Finished -> when (progress.status) {
-            "submitted" -> Message(stringResource(R.string.test_submitted_help))
+            "submitted" -> Submitted(test, progress, state, viewModel)
+            "approved", "rejected" -> progress.objection?.let { ObjectionText(it) }
             "abandoned" -> Message(stringResource(R.string.test_incomplete_help))
             else -> Unit
         }
@@ -189,6 +190,42 @@ private fun TestDetail(test: TestItem, state: TestsState, viewModel: TestsViewMo
     state.error?.let { ErrorText(stringResource(it)) }
     OutlinedButton(onClick = viewModel::closeSelected, enabled = !state.working) {
         Text(stringResource(R.string.back))
+    }
+}
+
+@Composable
+private fun Submitted(
+    test: TestItem,
+    progress: TestProgress.Finished,
+    state: TestsState,
+    viewModel: TestsViewModel,
+) {
+    val objection = progress.objection
+    if (objection == null) {
+        val until = progress.reviewUntil
+            ?.toLocal(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)).orEmpty()
+        Message(stringResource(R.string.test_submitted_help, until))
+        return
+    }
+    Message(stringResource(R.string.objection_received))
+    ObjectionText(objection)
+    if (objection.reply != null) {
+        Message(stringResource(R.string.objection_waiting))
+        return
+    }
+    var reply by rememberSaveable(test.id) { mutableStateOf("") }
+    Message(stringResource(R.string.objection_reply_help))
+    OutlinedTextField(
+        value = reply,
+        onValueChange = { reply = it.take(1000) },
+        label = { Text(stringResource(R.string.objection_reply)) },
+        enabled = !state.working,
+        minLines = 3,
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+        modifier = Modifier.fillMaxWidth(),
+    )
+    Button(onClick = { viewModel.replyObjection(test, reply) }, enabled = !state.working) {
+        Text(stringResource(R.string.objection_reply_send))
     }
 }
 

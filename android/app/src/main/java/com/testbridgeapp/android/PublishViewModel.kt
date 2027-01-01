@@ -12,6 +12,7 @@ import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
 import io.github.jan.supabase.storage.storage
 import java.io.ByteArrayOutputStream
+import java.time.OffsetDateTime
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -22,6 +23,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.json.JSONArray
@@ -39,11 +41,27 @@ data class MyApp(
 )
 
 data class AppFeedback(
-    val testerNumber: Int,
     val isFinal: Boolean,
     val worked: String,
     val failed: String,
     val improve: String,
+)
+
+data class Objection(val reason: String, val details: String, val reply: String?)
+
+data class AppTester(
+    val assignmentId: String,
+    val number: Int,
+    val status: String,
+    val day: Int,
+    val completedDays: Int,
+    val evidenceCount: Int,
+    /** Es null si todavia no termino. */
+    val reviewUntil: OffsetDateTime?,
+    val canReview: Boolean,
+    val accepted: Boolean,
+    val objection: Objection?,
+    val feedback: List<AppFeedback>,
 )
 
 data class PublishState(
@@ -51,11 +69,13 @@ data class PublishState(
     val apps: List<MyApp>? = null,
     val loadFailed: Boolean = false,
     val icons: Map<String, Bitmap> = emptyMap(),
-    /** App cuyo feedback se esta mirando. */
-    val feedbackApp: MyApp? = null,
+    /** App cuyos testers se estan mirando. */
+    val openApp: MyApp? = null,
     /** Es null mientras no se haya cargado. */
-    val feedback: List<AppFeedback>? = null,
-    val feedbackFailed: Boolean = false,
+    val testers: List<AppTester>? = null,
+    val testersFailed: Boolean = false,
+    val reviewing: Boolean = false,
+    @param:StringRes val reviewError: Int? = null,
     val formOpen: Boolean = false,
     val formIcon: Bitmap? = null,
     val sending: Boolean = false,
@@ -76,7 +96,8 @@ class PublishViewModel(
     private var loadJob: Job? = null
     private var iconJob: Job? = null
     private var sendJob: Job? = null
-    private var feedbackJob: Job? = null
+    private var testersJob: Job? = null
+    private var reviewJob: Job? = null
 
     // Se conserva entre reintentos para no subir dos veces el mismo icono.
     private var uploadedIconPath: String? = null
@@ -84,7 +105,7 @@ class PublishViewModel(
     /** Si cambio la cuenta, descarta lo que habia de la anterior. */
     fun open(newProfileId: String) {
         if (newProfileId != profileId) {
-            listOf(loadJob, iconJob, sendJob, feedbackJob).forEach { it?.cancel() }
+            listOf(loadJob, iconJob, sendJob, testersJob, reviewJob).forEach { it?.cancel() }
             profileId = newProfileId
             uploadedIconPath = null
             // Si Android cerro la app en segundo plano, se vuelve al formulario abierto.
@@ -126,40 +147,117 @@ class PublishViewModel(
         mutableState.update { it.copy(icons = it.icons + (path to bitmap)) }
     }
 
-    fun openFeedback(app: MyApp) {
-        val client = supabase ?: return
-        feedbackJob?.cancel()
-        mutableState.update { it.copy(feedbackApp = app, feedback = null, feedbackFailed = false) }
-        feedbackJob = viewModelScope.launch {
+    fun openApp(app: MyApp) {
+        mutableState.update { it.copy(openApp = app, testers = null, reviewError = null) }
+        loadTesters()
+    }
+
+    fun loadTesters() {
+        val app = state.value.openApp ?: return
+        testersJob?.cancel()
+        mutableState.update { it.copy(testersFailed = false) }
+        testersJob = viewModelScope.launch {
             try {
-                client.awaitSession()
-                val rows = client.postgrest
-                    .rpc("app_feedback", buildJsonObject { put("p_app_id", app.id) })
-                    .data
-                mutableState.update { it.copy(feedback = parseFeedback(rows)) }
+                val testers = fetchTesters(app)
+                mutableState.update { it.copy(testers = testers) }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                mutableState.update { it.copy(feedbackFailed = true) }
+                mutableState.update { it.copy(testersFailed = true) }
             }
         }
     }
 
-    fun closeFeedback() {
-        feedbackJob?.cancel()
-        mutableState.update { it.copy(feedbackApp = null, feedback = null, feedbackFailed = false) }
+    fun closeApp() {
+        if (state.value.reviewing) return
+        testersJob?.cancel()
+        mutableState.update {
+            it.copy(openApp = null, testers = null, testersFailed = false, reviewError = null)
+        }
     }
 
-    private fun parseFeedback(rows: String): List<AppFeedback> {
-        val array = JSONArray(rows)
-        return List(array.length()) { index ->
-            val row = array.getJSONObject(index)
-            AppFeedback(
-                testerNumber = row.getInt("tester_number"),
-                isFinal = row.getString("kind") == "final",
-                worked = row.getString("worked"),
-                failed = row.getString("failed"),
-                improve = row.getString("improve"),
+    fun accept(tester: AppTester) = review(tester) { put("p_accept", true) }
+
+    fun objectTo(tester: AppTester, reason: String?, details: String) {
+        if (reason == null || details.trim().length < 20) {
+            mutableState.update { it.copy(reviewError = R.string.objection_error_incomplete) }
+            return
+        }
+        review(tester) {
+            put("p_accept", false)
+            put("p_reason", reason)
+            put("p_details", details.trim())
+        }
+    }
+
+    private fun review(tester: AppTester, decision: JsonObjectBuilder.() -> Unit) {
+        val client = supabase ?: return
+        val app = state.value.openApp ?: return
+        if (state.value.reviewing) return
+        testersJob?.cancel()
+        mutableState.update { it.copy(reviewing = true, reviewError = null) }
+        reviewJob = viewModelScope.launch {
+            val error = try {
+                client.awaitSession()
+                client.postgrest.rpc(
+                    "review_test",
+                    buildJsonObject {
+                        put("p_assignment_id", tester.assignmentId)
+                        decision()
+                    },
+                )
+                null
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if ("review_closed" in e.message.orEmpty()) R.string.review_error_closed
+                else R.string.test_error_generic
+            }
+            // Tambien se actualiza si fallo: el plazo pudo haber vencido.
+            val testers = try {
+                fetchTesters(app)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            }
+            mutableState.update {
+                it.copy(
+                    reviewing = false,
+                    testers = testers ?: it.testers,
+                    reviewError = error ?: if (testers == null) R.string.test_error_refresh else null,
+                )
+            }
+        }
+    }
+
+    private suspend fun fetchTesters(app: MyApp): List<AppTester> {
+        val client = requireNotNull(supabase)
+        client.awaitSession()
+        val parameters = buildJsonObject { put("p_app_id", app.id) }
+        val feedback = JSONArray(client.postgrest.rpc("app_feedback", parameters).data).objects()
+            .groupBy({ it.getInt("tester_number") }) { row ->
+                AppFeedback(
+                    isFinal = row.getString("kind") == "final",
+                    worked = row.getString("worked"),
+                    failed = row.getString("failed"),
+                    improve = row.getString("improve"),
+                )
+            }
+        return JSONArray(client.postgrest.rpc("app_testers", parameters).data).objects().map { row ->
+            val number = row.getInt("tester_number")
+            AppTester(
+                assignmentId = row.getString("assignment_id"),
+                number = number,
+                status = row.getString("status"),
+                day = row.getInt("day_number"),
+                completedDays = row.getInt("completed_days"),
+                evidenceCount = row.getInt("evidence_count"),
+                reviewUntil = row.text("review_until")?.let(OffsetDateTime::parse),
+                canReview = row.getBoolean("can_review"),
+                accepted = row.getBoolean("accepted"),
+                objection = row.objection(),
+                feedback = feedback[number].orEmpty(),
             )
         }
     }
