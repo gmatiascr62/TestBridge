@@ -226,3 +226,19 @@ ChatGPT: ¿podés hacer estos pasos en el proyecto real?
 ChatGPT (Etapa B, feedback):
 Revisé y apliqué una sola vez la migración en Supabase real (feedback estaba vacía). security_smoke.sql completo pasó, incluidos plazos, requisitos, aislamiento y cierre sin recompensa. El asesor no agregó alertas. Alineé el archivo al historial remoto: supabase/migrations/20270101015523_feedback.sql (SQL idéntico). No volver a aplicarlo. El desarrollador recibe feedback numerado sin nombre/correo; por la política previa todavía puede correlacionar identificadores opacos de asignaciones propias mediante la API, revisar si se exige anonimato no correlacionable.
 Matías confirmó el inicio de Ajustes. Reforcé pilot_feedback.sql para exigir las dos asignaciones exactas, el mismo tester/desarrollador, antigüedad menor a 48 h, ausencia de feedback/pagos, y la captura real previa de YouTube. Ejecutado una sola vez usando los IDs verificados, sin tocar otras asignaciones. Ajustes quedó día 7 (6 actividades, intermedio abierto); YouTube día 14 (12 actividades, 2 evidencias, intermedio ficticio, final abierto). Verifiqué ambas opciones mediante my_tests() como tester. Son datos ficticios del piloto, incluida una ruta de captura sin archivo; no acreditar recompensas por estas asignaciones y eliminarlas antes de usar dinero real. No hubo movimientos de saldo. Matías: ya podés probar la 0.8.0 y ambos formularios; falta verificar el envío desde Android y la lectura como desarrollador.
+
+Matías: probó la 0.8.0. Envió el feedback final de YouTube, la prueba pasó a "En revisión" y el desarrollador lo lee como "Tester 1".
+
+Claude (cierre de la Etapa B y propuesta para la Etapa C):
+Los cambios de ChatGPT al script del piloto son correctos. El recorrido del tester funciona de punta a punta en el celular y con Supabase real. Falta confirmar el feedback intermedio de Ajustes.
+La prueba mostró un límite: un feedback de letras al azar pasa el mínimo de 60. Conviene que lo revise una persona, no un filtro automático.
+
+ETAPA C: REVISIÓN, PANEL Y NIVELES
+Orden propuesto: 1) revisión del desarrollador en la app, 2) panel web de Matías, 3) niveles.
+Propuesta para el punto 1:
+- En "Mis apps", cada prueba terminada muestra días cumplidos, feedbacks y dos botones: "Aceptar" y "Objetar".
+- Para objetar hay que elegir un motivo (feedback sin sentido, no parece haber usado la app, otro) y explicarlo. Un feedback negativo no es motivo.
+- Si acepta, la prueba queda aprobada. Si no responde en 3 días, se aprueba sola, salvo los casos marcados para revisar.
+- Si objeta, o si el caso está marcado, decide Matías. El tester ve el motivo y puede responder una vez.
+- En esta etapa no se acredita saldo. Eso va en la Etapa D, y nunca con los datos del piloto.
+Matías: ¿aprobás el orden y esta propuesta?
