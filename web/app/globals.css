@@ -52,3 +52,7 @@ textarea {
   width: 100%; margin-top: 0.35rem; padding: 0.7rem; font: inherit; color: var(--text);
   background: var(--bg); border: 1px solid var(--line); border-radius: 0.6rem; min-height: 5.5rem;
 }
+fieldset { border: 1px solid var(--line); border-radius: 0.6rem; margin: 1rem 0 0; padding: 0.25rem 0.9rem; }
+legend { font-weight: 600; padding: 0 0.35rem; }
+.option { display: flex; gap: 0.7rem; align-items: center; margin: 0; padding: 0.7rem 0; font-weight: 400; }
+.option input { width: 1.25rem; height: 1.25rem; flex: none; accent-color: var(--accent); }

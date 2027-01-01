@@ -155,4 +155,16 @@
     <string name="objection_reply_closed">Ya no se puede responder esta objeción.</string>
     <string name="objection_waiting">Ya respondiste. Falta la decisión de TestBridge.</string>
     <string name="decision_title">Decisión de TestBridge</string>
+    <string name="level_title">Tu nivel: %1$s</string>
+    <string name="level_new">Nuevo</string>
+    <string name="level_trusted">Confiable</string>
+    <string name="level_experienced">Experimentado</string>
+    <string name="level_ongoing">Pruebas en curso: %1$d de %2$d</string>
+    <string name="level_no_results">Todavía no terminaste ninguna prueba.</string>
+    <string name="level_compliance">Cumplimiento: %1$d%% (%2$d de tus últimas %3$d)</string>
+    <plurals name="level_missing">
+        <item quantity="one">Te falta %1$d prueba aprobada para ser %2$s.</item>
+        <item quantity="many">Te faltan %1$d pruebas aprobadas seguidas para ser %2$s.</item>
+        <item quantity="other">Te faltan %1$d pruebas aprobadas seguidas para ser %2$s.</item>
+    </plurals>
 </resources>

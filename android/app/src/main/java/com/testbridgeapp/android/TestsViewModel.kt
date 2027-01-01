@@ -70,9 +70,23 @@ data class TestItem(
     val progress: TestProgress,
 )
 
+data class TesterLevel(
+    /** 0 nuevo, 1 confiable, 2 experimentado. */
+    val level: Int,
+    val limit: Int,
+    val ongoing: Int,
+    val completed: Int,
+    /** Ultimas pruebas que cuentan (hasta 20) y cuantas cumplio. */
+    val recent: Int,
+    val recentCompleted: Int,
+    /** Pruebas aprobadas seguidas que faltan para subir; null en el nivel mas alto. */
+    val missing: Int?,
+)
+
 data class TestsState(
     /** Es null mientras no se haya cargado. Primero las propias, despues las disponibles. */
     val tests: List<TestItem>? = null,
+    val level: TesterLevel? = null,
     val loadFailed: Boolean = false,
     val icons: Map<String, Bitmap> = emptyMap(),
     val selectedId: String? = null,
@@ -185,8 +199,19 @@ class TestsViewModel(application: Application) : AndroidViewModel(application) {
         val open = parse(client.postgrest.rpc("list_open_tests").data) { row ->
             TestProgress.Open(row.getInt("free_places"))
         }
+        val level = JSONArray(client.postgrest.rpc("my_level").data).objects().firstOrNull()?.let { row ->
+            TesterLevel(
+                level = row.getInt("level"),
+                limit = row.getInt("test_limit"),
+                ongoing = row.getInt("ongoing"),
+                completed = row.getInt("completed"),
+                recent = row.getInt("recent"),
+                recentCompleted = row.getInt("recent_completed"),
+                missing = if (row.isNull("missing")) null else row.getInt("missing"),
+            )
+        }
         val tests = (mine + open).distinctBy { it.id }
-        mutableState.update { it.copy(tests = tests, loadFailed = false) }
+        mutableState.update { it.copy(tests = tests, level = level, loadFailed = false) }
         tests.mapNotNull { it.iconPath }
             .distinct()
             .filterNot { it in state.value.icons }

@@ -99,15 +99,17 @@ export function CaseCard({ item, urls, onDecided, onReload }: Props) {
 
       <Decision
         reasonAlways
+        askFault
         canApprove={item.can_be_approved}
         reasonHelp="Lo leen el tester y el desarrollador."
         warning={noReply ? "El tester todavía no respondió la objeción y, si decidís ahora, ya no va a poder." : undefined}
-        decide={async (approve, reason) =>
+        decide={async (approve, reason, fault) =>
           (await supabase.rpc("admin_decide_test", {
             p_assignment_id: item.assignment_id,
             p_approve: approve,
             p_reason: reason,
             p_reply_seen: objection !== null && objection.reply !== null,
+            p_fault: fault,
           })).error
         }
         onDecided={(approve) =>

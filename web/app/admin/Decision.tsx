@@ -2,6 +2,14 @@
 
 import { useId, useState } from "react";
 
+export type Fault = "tester" | "developer" | "platform";
+
+const FAULTS: [Fault, string][] = [
+  ["tester", "Del tester: cuenta en contra de su nivel"],
+  ["developer", "Del desarrollador: no le cuenta al tester"],
+  ["platform", "De TestBridge: no le cuenta al tester"],
+];
+
 const ERRORS: Record<string, string> = {
   reply_arrived: "El tester acaba de responder. Actualizá la lista y leé su respuesta antes de decidir.",
   already_decided: "Este caso ya no espera una decisión. Actualizá la lista.",
@@ -12,18 +20,23 @@ const ERRORS: Record<string, string> = {
 interface Props {
   /** El motivo de una aprobacion solo se pide en las pruebas. */
   reasonAlways: boolean;
+  /** Al rechazar, pregunta de quien fue la responsabilidad. */
+  askFault?: boolean;
   canApprove?: boolean;
   reasonHelp: string;
   warning?: string;
-  decide: (approve: boolean, reason: string) => Promise<{ message: string } | null>;
+  decide: (approve: boolean, reason: string, fault: Fault | null) => Promise<{ message: string } | null>;
   onDecided: (approve: boolean) => Promise<void>;
   onReload: () => Promise<void>;
 }
 
-export function Decision({ reasonAlways, canApprove = true, reasonHelp, warning, decide, onDecided, onReload }: Props) {
+export function Decision({
+  reasonAlways, askFault = false, canApprove = true, reasonHelp, warning, decide, onDecided, onReload,
+}: Props) {
   const id = useId();
   const [reason, setReason] = useState("");
   const [choice, setChoice] = useState<boolean | null>(null);
+  const [fault, setFault] = useState<Fault | null>(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [stale, setStale] = useState(false);
@@ -34,12 +47,13 @@ export function Decision({ reasonAlways, canApprove = true, reasonHelp, warning,
       return;
     }
     setError("");
+    setFault(null);
     setChoice(approve);
   }
 
   async function confirm(approve: boolean) {
     setSending(true);
-    const failure = await decide(approve, reason.trim());
+    const failure = await decide(approve, reason.trim(), fault);
     if (failure) {
       const code = Object.keys(ERRORS).find((key) => failure.message.includes(key));
       setError(code ? ERRORS[code] : "No pudimos guardar la decisión. Probá de nuevo.");
@@ -85,8 +99,19 @@ export function Decision({ reasonAlways, canApprove = true, reasonHelp, warning,
             {warning && `${warning}\n`}
             {choice ? "¿Aprobar?" : "¿Rechazar?"} Después no se puede cambiar.
           </p>
+          {askFault && !choice && (
+            <fieldset disabled={sending}>
+              <legend>¿De quién fue la culpa?</legend>
+              {FAULTS.map(([value, text]) => (
+                <label key={value} className="option">
+                  <input type="radio" name={`${id}-fault`} checked={fault === value} onChange={() => setFault(value)} />
+                  {text}
+                </label>
+              ))}
+            </fieldset>
+          )}
           <div className="actions">
-            <button className="primary" disabled={sending} onClick={() => confirm(choice)}>
+            <button className="primary" disabled={sending || (askFault && !choice && !fault)} onClick={() => confirm(choice)}>
               {choice ? "Sí, aprobar" : "Sí, rechazar"}
             </button>
             <button disabled={sending} onClick={() => setChoice(null)}>Cancelar</button>

@@ -181,7 +181,7 @@ begin
        or exists(select 1 from public.balance_movements where assignment_id = '40000000-0000-0000-0000-000000000001')
     then raise exception 'FAIL: third party RLS'; end if;
     begin
-        update public.profiles set tester_level = 'experienced';
+        update public.profiles set adult_confirmed_at = now();
         raise exception 'FAIL: client can alter tester level';
     exception when insufficient_privilege then null;
     end;
@@ -1216,10 +1216,12 @@ from (values
     ('4'', true, ''corto'', true)', 'reason_required'),
     ('4'', true, ''Motivo suficiente'', false)', 'reply_arrived'),
     ('6'', true, ''Motivo suficiente'', true)', 'requirements_missing'),
+    ('4'', false, ''Motivo suficiente'', true)', 'fault_required'),
+    ('4'', false, ''Motivo suficiente'', true, ''otro'')', 'fault_required'),
     ('2'', false, ''Motivo suficiente'', true)', 'already_decided')) v(c, e);
 select pg_temp.expect_error('select public.admin_decide_app(''a0000000-0000-0000-0000-000000000002'', false)', 'reason_required');
 select public.admin_decide_test('90000000-0000-0000-0000-000000000003', true, 'La evidencia alternativa es correcta.', false);
-select public.admin_decide_test('90000000-0000-0000-0000-000000000004', false, 'El feedback no tiene sentido.', true);
+select public.admin_decide_test('90000000-0000-0000-0000-000000000004', false, 'El feedback no tiene sentido.', true, 'tester');
 select public.admin_decide_app('a0000000-0000-0000-0000-000000000001', true);
 select public.admin_decide_app('a0000000-0000-0000-0000-000000000002', false, 'El enlace no funciona.');
 select pg_temp.expect_error('select public.admin_decide_test(''90000000-0000-0000-0000-000000000004'', true, ''Motivo suficiente'', true)', 'already_decided');
@@ -1256,6 +1258,71 @@ update public.profiles set status = 'suspended' where auth_user_id = '10000000-0
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000003', true);
 select pg_temp.expect_error('select public.admin_cases()', 'not_admin');
+reset role;
+
+-- Niveles. Cada letra es un resultado: A aprobada, T falla del tester, D corte del
+-- desarrollador, P de TestBridge. El usuario 9 conserva solo estos resultados.
+create temp table level_fixture as
+select p.id as tester, (select id from public.profiles where auth_user_id = '10000000-0000-0000-0000-000000000007') as developer
+from public.profiles p where p.auth_user_id = '10000000-0000-0000-0000-000000000009';
+insert into public.tests(id, app_id, owner_id, status)
+select ('c0000000-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid, '60000000-0000-0000-0000-000000000001', developer, 'running'
+from level_fixture, generate_series(1, 40) n;
+create function pg_temp.level_after(results text) returns text language plpgsql as $$
+declare
+    v record;
+begin
+    delete from public.test_assignments where test_id::text like 'c0000000-%';
+    insert into public.test_assignments(test_id, developer_id, tester_id, status, enrolled_at,
+        submitted_at, approved_at, developer_accepted_at, ended_at, end_reason)
+    select ('c0000000-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid, developer, tester,
+           case c when 'A' then 'approved' when 'T' then 'abandoned' else 'rejected' end,
+           d - interval '15 days', d - interval '1 hour',
+           case when c = 'A' then d end, case when c = 'A' then d end,
+           case when c <> 'A' then d end,
+           case c when 'T' then 'tester' when 'D' then 'developer' when 'P' then 'platform' end
+    from level_fixture, regexp_split_to_table(results, '') with ordinality x(c, n),
+         lateral (select now() - interval '60 days' + n * interval '1 day' as d) t;
+    perform set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000009', true);
+    select * into v from testbridge_private.my_level();
+    return concat_ws(' ', v.level, v.test_limit, v.completed, v.recent_completed || '/' || v.recent, coalesce(v.missing::text, '-'));
+end $$;
+-- Las pruebas anteriores de este usuario no deben influir.
+update public.test_assignments set status = 'rejected', approved_at = null, ended_at = now(), end_reason = 'platform'
+where tester_id = (select tester from level_fixture) and status not in ('active', 'reserved');
+do $$
+declare
+    v record;
+begin
+    for v in select r, expected, pg_temp.level_after(r) as got from (values
+        ('D', '0 5 0 0/0 5'),
+        ('AAAA', '0 5 4 4/4 1'),
+        ('AAAADPA', '1 10 5 5/5 10'),
+        -- Una falla temprana exige llegar a 9 de 10.
+        ('TAAAAA', '0 5 5 5/6 4'),
+        ('TAAAAAAAAA', '1 10 9 9/10 6'),
+        ('AAAAAT', '0 5 5 5/6 4'),
+        (repeat('A', 15), '2 20 15 15/15 -'),
+        (repeat('A', 15) || 'T', '2 20 15 15/16 -'),
+        (repeat('A', 15) || 'TT', '1 10 15 15/17 3'),
+        -- Otra aprobada sin llegar a 90% no sube ni baja.
+        (repeat('A', 15) || 'TTA', '1 10 16 16/18 2'),
+        (repeat('A', 15) || 'TTAAA', '2 20 18 18/20 -'),
+        (repeat('A', 15) || 'TTT', '0 5 15 15/18 15'),
+        -- Lo anterior a las ultimas 20 ya no pesa.
+        ('TTTT' || repeat('A', 20), '2 20 20 20/20 -')
+    ) x(r, expected) loop
+        if v.got <> v.expected then
+            raise exception 'FAIL: level % expected % got %', v.r, v.expected, v.got;
+        end if;
+    end loop;
+end $$;
+set local role anon;
+select pg_temp.expect_error('select public.my_level()', 'permission denied for function my_level');
+reset role;
+set local role authenticated;
+select pg_temp.expect_error('select testbridge_private.tester_level(''10000000-0000-0000-0000-000000000009'')',
+    'permission denied for function tester_level');
 reset role;
 
 rollback;

@@ -88,6 +88,7 @@ private fun TestList(state: TestsState, viewModel: TestsViewModel, onBack: () ->
     } else if (state.tests == null) {
         CircularProgressIndicator()
     }
+    state.level?.let { LevelCard(it) }
     state.tests?.let { tests ->
         val (open, mine) = tests.partition { it.progress is TestProgress.Open }
         if (mine.isNotEmpty()) {
@@ -99,6 +100,47 @@ private fun TestList(state: TestsState, viewModel: TestsViewModel, onBack: () ->
         open.forEach { TestCard(it, state, viewModel) }
     }
     OutlinedButton(onClick = onBack) { Text(stringResource(R.string.back)) }
+}
+
+@Composable
+private fun LevelCard(level: TesterLevel) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                text = stringResource(R.string.level_title, stringResource(levelName(level.level))),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(stringResource(R.string.level_ongoing, level.ongoing, level.limit))
+            Text(
+                if (level.recent == 0) {
+                    stringResource(R.string.level_no_results)
+                } else {
+                    // Se redondea hacia abajo para no mostrar 90% antes de llegar.
+                    stringResource(
+                        R.string.level_compliance,
+                        level.recentCompleted * 100 / level.recent,
+                        level.recentCompleted,
+                        level.recent,
+                    )
+                },
+            )
+            level.missing?.let {
+                Text(
+                    text = pluralStringResource(
+                        R.plurals.level_missing, it, it, stringResource(levelName(level.level + 1)),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        }
+    }
+}
+
+@StringRes
+private fun levelName(level: Int): Int = when (level) {
+    0 -> R.string.level_new
+    1 -> R.string.level_trusted
+    else -> R.string.level_experienced
 }
 
 @Composable
