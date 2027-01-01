@@ -38,6 +38,8 @@ data class MyApp(
     val packageName: String,
     val status: String,
     val iconPath: String?,
+    /** Motivo de TestBridge, si la rechazo. */
+    val rejectionReason: String?,
 )
 
 data class AppFeedback(
@@ -61,6 +63,8 @@ data class AppTester(
     val canReview: Boolean,
     val accepted: Boolean,
     val objection: Objection?,
+    /** Motivo de TestBridge, si tuvo que decidir. */
+    val decision: String?,
     val feedback: List<AppFeedback>,
 )
 
@@ -124,7 +128,7 @@ class PublishViewModel(
                 client.awaitSession()
                 // RLS tambien muestra apps aprobadas de otros: aca van solo las propias.
                 val rows = client.postgrest.from("apps")
-                    .select(Columns.list("id", "name", "package_name", "status", "icon_path")) {
+                    .select(Columns.list("id", "name", "package_name", "status", "icon_path", "rejection_reason")) {
                         filter { eq("owner_id", owner) }
                         order("created_at", Order.DESCENDING)
                     }
@@ -257,6 +261,7 @@ class PublishViewModel(
                 canReview = row.getBoolean("can_review"),
                 accepted = row.getBoolean("accepted"),
                 objection = row.objection(),
+                decision = row.text("decision_reason"),
                 feedback = feedback[number].orEmpty(),
             )
         }
@@ -372,7 +377,8 @@ class PublishViewModel(
                 name = row.getString("name"),
                 packageName = row.getString("package_name"),
                 status = row.getString("status"),
-                iconPath = if (row.isNull("icon_path")) null else row.getString("icon_path"),
+                iconPath = row.text("icon_path"),
+                rejectionReason = row.text("rejection_reason"),
             )
         }
     }

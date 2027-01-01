@@ -54,6 +54,8 @@ sealed interface TestProgress {
         val status: String,
         val reviewUntil: OffsetDateTime?,
         val objection: Objection?,
+        /** Motivo de TestBridge, si tuvo que decidir. */
+        val decision: String?,
     ) : TestProgress
 }
 
@@ -176,6 +178,7 @@ class TestsViewModel(application: Application) : AndroidViewModel(application) {
                     status = row.getString("status"),
                     reviewUntil = row.text("review_until")?.let(OffsetDateTime::parse),
                     objection = row.objection(),
+                    decision = row.text("decision_reason"),
                 )
             }
         }

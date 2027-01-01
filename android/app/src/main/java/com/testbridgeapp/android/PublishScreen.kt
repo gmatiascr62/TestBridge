@@ -89,6 +89,7 @@ private fun MyApps(state: PublishState, viewModel: PublishViewModel, onBack: () 
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                     )
+                    app.rejectionReason?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                     if (app.status == "approved") {
                         Text(
                             text = stringResource(R.string.app_feedback_open),

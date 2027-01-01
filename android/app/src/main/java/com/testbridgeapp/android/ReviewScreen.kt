@@ -80,6 +80,7 @@ private fun TesterCard(tester: AppTester, reviewing: Boolean, viewModel: Publish
             // Primero el intermedio y despues el final.
             tester.feedback.sortedBy { it.isFinal }.forEach { Feedback(it) }
             tester.objection?.let { ObjectionText(it) }
+            tester.decision?.let { DecisionText(it) }
             if (tester.canReview) Review(tester, reviewing, viewModel)
         }
     }
@@ -127,6 +128,9 @@ fun ObjectionText(objection: Objection) {
     Text(objection.details)
     objection.reply?.let { Labeled(R.string.objection_reply_title, it) }
 }
+
+@Composable
+fun DecisionText(reason: String) = Labeled(R.string.decision_title, reason)
 
 @Composable
 private fun Review(tester: AppTester, reviewing: Boolean, viewModel: PublishViewModel) {

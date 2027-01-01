@@ -180,7 +180,10 @@ private fun TestDetail(test: TestItem, state: TestsState, viewModel: TestsViewMo
         is TestProgress.Active -> DailyActivity(test, progress, state, viewModel)
         is TestProgress.Finished -> when (progress.status) {
             "submitted" -> Submitted(test, progress, state, viewModel)
-            "approved", "rejected" -> progress.objection?.let { ObjectionText(it) }
+            "approved", "rejected" -> {
+                progress.objection?.let { ObjectionText(it) }
+                progress.decision?.let { DecisionText(it) }
+            }
             "abandoned" -> Message(stringResource(R.string.test_incomplete_help))
             else -> Unit
         }

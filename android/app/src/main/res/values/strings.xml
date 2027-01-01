@@ -24,7 +24,7 @@
     <string name="my_apps_empty">Todavía no publicaste ninguna app.</string>
     <string name="my_apps_failed">No pudimos cargar tus apps. Revisá tu conexión y probá de nuevo.</string>
     <string name="app_status_pending">En revisión</string>
-    <string name="app_status_approved">Aprobada</string>
+    <string name="app_status_approved">Publicada</string>
     <string name="app_status_rejected">Rechazada</string>
     <string name="app_status_archived">Archivada</string>
     <string name="publish_new">Publicar una app</string>
@@ -154,4 +154,5 @@
     <string name="objection_reply_short">Escribí una respuesta de al menos 10 letras.</string>
     <string name="objection_reply_closed">Ya no se puede responder esta objeción.</string>
     <string name="objection_waiting">Ya respondiste. Falta la decisión de TestBridge.</string>
+    <string name="decision_title">Decisión de TestBridge</string>
 </resources>

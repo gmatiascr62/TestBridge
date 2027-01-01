@@ -1158,4 +1158,104 @@ begin
     then raise exception 'FAIL: automatic closing'; end if;
 end $$;
 
+-- Panel de administracion. El usuario 3 administra; la 3 esta marcada, la 4 objetada
+-- con respuesta y a la 6 le falta un dia valido.
+insert into testbridge_private.admins(profile_id)
+select id from public.profiles where auth_user_id = '10000000-0000-0000-0000-000000000003';
+update public.profiles set adult_confirmed_at = coalesce(adult_confirmed_at, now())
+where auth_user_id = '10000000-0000-0000-0000-000000000003';
+insert into public.apps(id, owner_id, name, package_name)
+select ('a0000000-0000-0000-0000-00000000000' || n)::uuid, p.id, 'App a revisar', 'com.fixture.review' || n
+from public.profiles p cross join generate_series(1, 2) n
+where p.auth_user_id = '10000000-0000-0000-0000-000000000007';
+insert into public.tests(id, app_id, owner_id)
+select replace(id::text, 'a0000000', 'b0000000')::uuid, id, owner_id from public.apps where id::text like 'a0000000-%';
+insert into storage.objects(bucket_id, name)
+values ('testbridge-screenshots', '90000000-0000-0000-0000-000000000004/1.jpg');
+
+set local role anon;
+select pg_temp.expect_error('select public.' || f, 'permission denied for function ' || split_part(f, '(', 1))
+from unnest(array['is_admin()', 'admin_apps()', 'admin_cases()',
+    'admin_decide_app(''a0000000-0000-0000-0000-000000000001'', true)',
+    'admin_decide_test(''90000000-0000-0000-0000-000000000004'', true, ''Motivo suficiente'', true)']) f;
+reset role;
+set local role authenticated;
+-- Ni el desarrollador ni el tester del caso son administradores.
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000007', true);
+select pg_temp.expect_error('select public.' || f, 'not_admin')
+from unnest(array['admin_apps()', 'admin_cases()',
+    'admin_decide_app(''a0000000-0000-0000-0000-000000000001'', true)',
+    'admin_decide_test(''90000000-0000-0000-0000-000000000004'', true, ''Motivo suficiente'', true)']) f;
+select pg_temp.expect_error('insert into testbridge_private.admins(profile_id) select id from public.profiles',
+    'permission denied for table admins');
+select pg_temp.expect_error('select * from public.admin_decisions', 'permission denied for table admin_decisions');
+do $$
+begin
+    if public.is_admin() or exists(select 1 from storage.objects where name like '90000000-%')
+    then raise exception 'FAIL: developer has admin access'; end if;
+end $$;
+
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000003', true);
+do $$
+declare
+    v_cases jsonb := public.admin_cases();
+begin
+    if not public.is_admin()
+       or (select count(*) from public.admin_apps() where app_id::text like 'a0000000-%') <> 2
+       or (select string_agg(right(c->>'assignment_id', 1) || (c->>'can_be_approved'), ',' order by c->>'assignment_id')
+           from jsonb_array_elements(v_cases) c where c->>'assignment_id' like '90000000-%')
+          <> '3true,4true,6false'
+       or (select c->'objection'->>'reply' is null or jsonb_array_length(c->'days') <> 12
+               or jsonb_array_length(c->'feedback') <> 2
+           from jsonb_array_elements(v_cases) c where c->>'assignment_id' = '90000000-0000-0000-0000-000000000004')
+       or not exists(select 1 from storage.objects where name like '90000000-%')
+    then raise exception 'FAIL: admin lists'; end if;
+end $$;
+select pg_temp.expect_error('select public.admin_decide_test(''90000000-0000-0000-0000-00000000000' || c, e)
+from (values
+    ('4'', true, ''corto'', true)', 'reason_required'),
+    ('4'', true, ''Motivo suficiente'', false)', 'reply_arrived'),
+    ('6'', true, ''Motivo suficiente'', true)', 'requirements_missing'),
+    ('2'', false, ''Motivo suficiente'', true)', 'already_decided')) v(c, e);
+select pg_temp.expect_error('select public.admin_decide_app(''a0000000-0000-0000-0000-000000000002'', false)', 'reason_required');
+select public.admin_decide_test('90000000-0000-0000-0000-000000000003', true, 'La evidencia alternativa es correcta.', false);
+select public.admin_decide_test('90000000-0000-0000-0000-000000000004', false, 'El feedback no tiene sentido.', true);
+select public.admin_decide_app('a0000000-0000-0000-0000-000000000001', true);
+select public.admin_decide_app('a0000000-0000-0000-0000-000000000002', false, 'El enlace no funciona.');
+select pg_temp.expect_error('select public.admin_decide_test(''90000000-0000-0000-0000-000000000004'', true, ''Motivo suficiente'', true)', 'already_decided');
+select pg_temp.expect_error('select public.admin_decide_app(''a0000000-0000-0000-0000-000000000002'', true)', 'already_decided');
+-- El tester y el desarrollador leen el motivo.
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000009', true);
+do $$
+begin
+    if not exists(select 1 from public.my_tests() where assignment_id = '90000000-0000-0000-0000-000000000004'
+                  and status = 'rejected' and decision_reason = 'El feedback no tiene sentido.')
+    then raise exception 'FAIL: decision not visible to tester'; end if;
+end $$;
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000007', true);
+do $$
+begin
+    if not exists(select 1 from public.app_testers('60000000-0000-0000-0000-000000000001')
+                  where assignment_id = '90000000-0000-0000-0000-000000000003'
+                    and status = 'approved' and decision_reason is not null)
+       or not exists(select 1 from public.apps where id = 'a0000000-0000-0000-0000-000000000002'
+                     and status = 'rejected' and rejection_reason = 'El enlace no funciona.')
+    then raise exception 'FAIL: decision not visible to developer'; end if;
+end $$;
+reset role;
+do $$
+begin
+    if (select string_agg(status, ',' order by id) from public.tests where id::text like 'b0000000-%') <> 'recruiting,cancelled'
+       or (select count(*) from public.admin_decisions d join public.profiles p on p.id = d.admin_id
+           where p.auth_user_id = '10000000-0000-0000-0000-000000000003') <> 4
+       or exists(select 1 from public.balance_movements where assignment_id::text like '90000000-%')
+    then raise exception 'FAIL: decision records'; end if;
+end $$;
+-- Una cuenta suspendida pierde el acceso aunque siga en la lista.
+update public.profiles set status = 'suspended' where auth_user_id = '10000000-0000-0000-0000-000000000003';
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000003', true);
+select pg_temp.expect_error('select public.admin_cases()', 'not_admin');
+reset role;
+
 rollback;
