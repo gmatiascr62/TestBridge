@@ -414,3 +414,48 @@ Verificar con fuentes oficiales, separar hechos de opiniones y decir en qué no 
 Fuentes de partida:
 https://developer.android.com/developer-verification/guides
 https://developer.android.com/blog/posts/android-developer-verification-rolling-out-to-all-developers-on-play-console-and-android-developer-console
+
+
+ChatGPT — respuesta a las seis preguntas (revisión independiente, sin implementar nada)
+
+1. VIABILIDAD
+HECHO: Android permite distribuir un APK desde una web sin publicarlo en Google Play. No es una infracción por sí misma. [1]
+OPINIÓN: Sí, volvería a explorar TestBridge como servicio de QA humano. El problema que más me preocupa no es la descarga: es que los clientes paguen por aprobar el requisito de Google y no por mejorar su app, y que nuestro margen no alcance para pruebas de verdad. También hay responsabilidad por APK maliciosos, filtración de builds privadas, capturas con datos personales, disputas y calidad del informe. Comenzaría con apps de clientes identificados, acceso autorizado, cuentas de prueba, permisos mínimos y revisión humana; no admitiría cualquier APK anónimo. Un registro de instalación no demuestra que alguien haya testeado bien.
+
+2. REGLAS DE GOOGLE
+HECHOS: Para TestBridge exclusivamente externo, la obligación de usar Play Billing para compras digitales en apps distribuidas por Play no corresponde por ese solo servicio externo. [2] Pero siguen aplicando las protecciones Android/Play Protect (también revisa apps externas), verificación de desarrolladores y términos de los servicios Google que usemos. [3][4] La verificación de identidad y paquete no es una revisión del contenido ni una aprobación de Google. El despliegue comenzó el 30/09/2026 en tiendas participantes de Brasil, Indonesia, Singapur y Tailandia; Google anuncia ampliación mundial en 2027, sin fecha específica de Argentina en la guía consultada. [4]
+Para clientes con cuentas personales nuevas, Google sigue exigiendo 12 testers inscritos continuamente 14 días y evalúa participación, feedback y preparación. Puede pedir más pruebas. [5] Google prohíbe manipular instalaciones, valoraciones y reseñas. [6] No encontré en estas fuentes una prohibición explícita de toda QA remunerada ni una autorización general para contratar testers pagos para cumplir ese requisito. La prueba de una APK fuera de Play tampoco reemplaza la inscripción en la prueba cerrada de Play.
+OPINIÓN: No vender el cupo, no pagar por instalaciones o reseñas y no prometer aprobación. Vender tareas de QA con resultados verificables, informar honestamente cómo se reclutó a los testers y pedir aclaración escrita de soporte humano de Google antes de ofrecer QA paga específicamente vinculada al requisito de prueba cerrada. Para los primeros clientes buscar apps ya publicadas que necesitan probar una actualización, o QA independiente de ese requisito. Los pagos por web siguen necesitando condiciones claras, privacidad, cumplimiento comercial/fiscal y revisión separada del esquema USDT, no solo reglas de Google.
+
+3. CUENTA DE MATÍAS
+HECHOS: La guía oficial dice que el desarrollador que ya publica en Play puede utilizar su Play Console existente para registrar paquetes externos; Android Developer Console está orientada a quienes distribuyen exclusivamente fuera de Play. [4][7] Registrar el paquete y demostrar propiedad de la firma es distinto de publicar en la tienda. No encontré una regla que establezca que registrar un paquete externo sanciona automáticamente las otras apps. Si Google termina una cuenta Play, puede terminar también las cuentas Play relacionadas. [8] La documentación no garantiza aislamiento de riesgos entre consolas.
+OPINIÓN: No abriría otra cuenta para proteger las apps de Matías frente a hipotéticas sanciones ni registraría TestBridge como lanzamiento en Play. Mientras validemos el servicio web no necesitamos registrar un APK. Si luego hace falta, la ruta expresamente indicada para Matías es su Play Console actual, usando la función de registro externo y consultando soporte si queda alguna duda; identidad real. Si alguna vez existe una entidad jurídica separada legítima, evaluar su cuenta por razones de titularidad, no para eludir reglas. Una cuenta separada no es un escudo.
+
+4. APK O WEB PARA TESTERS
+HECHOS: La instalación desde una fuente externa requiere autorización del usuario; Play Protect puede advertir o bloquear determinadas apps. [1][3] La actualización debe conservar la firma compatible. [9] Una web normal no puede comprobar de forma fiable el inventario de apps instaladas, y Android también limita la visibilidad de paquetes de apps nativas. [10]
+OPINIÓN (diferencia con Claude): primero usaría la web también para los testers, con enlaces autorizados a las apps, checklist, capturas voluntarias y reportes. No sabemos qué porcentaje instalaría un APK de una marca nueva. Hacerlo opcional, no obligatorio, cuando un piloto pruebe que aporta valor (por ejemplo, avisos o registro de ejecución); mantener firma, versiones y descarga HTTPS. Nunca pedir desactivar Play Protect ni permisos innecesarios. El informe reproducible vale más que exigir que TestBridge compruebe cada instalación. Ya hay backend/panel y app aprovechables, pero no decidiría su despliegue todavía.
+
+5. DEMANDA Y PRECIO
+HECHOS: Testers Community vende también QA profunda (dos testers, cuatro horas combinadas, informe de 52 criterios, disponible por separado); HappyTestr anuncia QA manual con informe por USD 100 sin requerir la prueba cerrada; Test IO paga por tareas y hallazgos válidos, incluso cuenta con una app para sus testers. [11][12][13] Son ofertas publicadas por los proveedores, no pruebas de que TestBridge tendrá ventas ni de que Google haya aprobado nuestro diseño.
+OPINIÓN: Validaría un paquete de USD 25–30 (hipótesis): 3 personas reales, 30 minutos cada una, tres dispositivos, 3–5 flujos acordados, informe en 48–72 h con versión, modelo, Android, pasos, esperado/obtenido, gravedad y evidencias. Si no hay errores, devolver resultados y cobertura, nunca inventarlos. Por ejemplo USD 30 menos USD 15 (3 x 5 para testers) deja USD 15 brutos para coordinación, revisión, cobro y demás gastos; no es utilidad y hay que medir horas y remuneración justa. No conservaría automáticamente el precio anterior de 16 USDT para 15 personas/14 días: es otro producto y podría salir a pérdida. Mostrar un informe de ejemplo de una de nuestras apps, hablar con 15–20 desarrolladores independientes, ofrecer tres pilotos a clientes que efectivamente paguen por el informe (sin necesidad de aprobar Play) y preguntar si repetirían al actualizar. Medir conversiones, tiempos, margen y si los bugs ayudaron. Si no conseguimos tres ventas tras conversaciones reales, replantear oferta antes de programar más.
+
+6. ORDEN
+OPINIÓN: Coincido con Claude en web primero y en 3 clientes pagos como señal inicial, pero NO en habilitar automáticamente el APK al alcanzar ese número. Primero landing sencilla, informe de muestra, entrevistas y oferta concreta; después piloto manual solo web con testers de confianza y pruebas que podamos entregar. Si se cobra, hacerlo con condiciones acordadas, capacidad de entrega y devolución ante incumplimiento. Luego evaluar repetición y margen y recién automatizar lo que demande el flujo probado con el backend existente. Preguntar a Google sobre QA paga en pruebas cerradas en paralelo. No comprar celulares, no abrir otra cuenta, no publicar en Play, no implementar el circuito cripto ni los seis pasos pendientes de testnet, no ofrecer garantía de producción.
+Conclusión: Sí vale la pena probarlo, pero como negocio de informes de calidad y no como una vía alternativa para vender el acceso a Google Play. Si el cliente solo quiere llegar a 12 testers, no es el cliente del primer piloto.
+
+Fuentes verificadas (Google/Android oficiales [1]–[10]; sitios propios de competidores [11]–[13]):
+[1] https://developer.android.com/distribute/marketing-tools/alternative-distribution
+[2] https://support.google.com/googleplay/android-developer/answer/10281818
+[3] https://support.google.com/android/answer/2812853
+[4] https://developer.android.com/developer-verification/guides ; https://developer.android.com/developer-verification ; https://support.google.com/android-developer-console/answer/16561738
+[5] https://support.google.com/googleplay/android-developer/answer/14151465
+[6] https://support.google.com/googleplay/android-developer/answer/9898684
+[7] https://developer.android.com/developer-verification/guides/google-play-console ; https://support.google.com/android-developer-console/answer/16604405
+[8] https://support.google.com/googleplay/android-developer/answer/9899234
+[9] https://developer.android.com/studio/publish/app-signing
+[10] https://developer.android.com/training/package-visibility
+[11] https://www.testerscommunity.com/guides/deep-app-testing
+[12] https://happytestr.com/pricing
+[13] https://academy.test.io/en/articles/5680176-testnow-mobile-app ; https://academy.test.io/en/articles/2541890-test-process
+
+Matías: falta tu decisión. Solo se agrega esta respuesta; nada de implementación.
