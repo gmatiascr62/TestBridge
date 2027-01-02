@@ -14,8 +14,8 @@ android {
         applicationId = "com.testbridgeapp.android"
         minSdk = 26
         targetSdk = 36
-        versionCode = 14
-        versionName = "0.13.0"
+        versionCode = 15
+        versionName = "0.13.1"
 
         // Datos publicos: la proteccion de los datos depende de RLS en Supabase.
         buildConfigField("String", "SUPABASE_URL", "\"${providers.gradleProperty("supabaseUrl").get()}\"")

@@ -37,7 +37,7 @@ fun SignedInContent(
             TestsScreen(profileId = state.profileId) {
                 val context = LocalContext.current
                 TextButton(onClick = { context.openWeb(DEVELOPER_URL) }) {
-                    Text(stringResource(R.string.publish_on_web))
+                    Text(stringResource(R.string.publish_on_web), textAlign = TextAlign.Center)
                 }
                 AccountFooter(email, onSignOut)
             }
