@@ -38,3 +38,33 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+      # Version para distribuir. Se guarda solo si la firma esta cargada en los secretos.
+      - name: Compilar con la firma fija
+        if: github.event_name != 'pull_request'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          export KEYSTORE_FILE="$RUNNER_TEMP/testbridge.p12"
+          trap 'rm -f "$KEYSTORE_FILE"' EXIT
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 -di > "$KEYSTORE_FILE"
+          else
+            # Clave descartable: solo comprueba que la compilacion firmada funciona.
+            echo "::notice::Falta cargar la firma: no se guarda la version para distribuir."
+            export KEYSTORE_PASSWORD="$(openssl rand -hex 16)"
+            keytool -genkeypair -keystore "$KEYSTORE_FILE" -storetype PKCS12 -alias testbridge \
+              -keyalg RSA -keysize 4096 -validity 10000 -dname CN=TestBridge \
+              -storepass:env KEYSTORE_PASSWORD
+          fi
+          ./gradlew assembleRelease --stacktrace
+          apk=app/build/outputs/apk/release/app-release.apk
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "$apk"
+          if [ -n "$KEYSTORE_BASE64" ]; then mv "$apk" testbridge.apk; fi
+      - name: Guardar APK firmado
+        if: hashFiles('android/testbridge.apk') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          archive: false
+          path: android/testbridge.apk
+          retention-days: 90

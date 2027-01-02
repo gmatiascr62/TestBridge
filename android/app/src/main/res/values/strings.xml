@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">TestBridge</string>
-    <string name="welcome_message">Conectamos desarrolladores Android con testers reales.</string>
+    <string name="welcome_message">Probá apps Android y contá tu experiencia.</string>
     <string name="sign_in_google">Continuar con Google</string>
     <string name="sign_in_failed">No pudimos iniciar sesión. Revisá tu conexión y probá de nuevo.</string>
     <string name="sign_in_unavailable">El inicio de sesión todavía no está configurado.</string>
@@ -15,37 +15,7 @@
     <string name="adult_message">TestBridge es solo para mayores de 18 años.</string>
     <string name="adult_confirm">Confirmo que tengo 18 años o más</string>
     <string name="adult_failed">No pudimos guardar tu confirmación. Probá de nuevo.</string>
-    <string name="home_test_title">Quiero probar apps</string>
-    <string name="home_test_description">Probá apps durante 14 días y ganá 1 USDT por cada prueba aprobada.</string>
-    <string name="home_publish_title">Quiero publicar mi app</string>
-    <string name="home_publish_description">Conseguí testers para la prueba cerrada de Google Play.</string>
-    <string name="cancel">Cancelar</string>
-    <string name="my_apps">Mis apps</string>
-    <string name="my_apps_empty">Todavía no publicaste ninguna app.</string>
-    <string name="my_apps_failed">No pudimos cargar tus apps. Revisá tu conexión y probá de nuevo.</string>
-    <string name="app_status_pending">En revisión</string>
-    <string name="app_status_approved">Publicada</string>
-    <string name="app_status_rejected">Rechazada</string>
-    <string name="app_status_archived">Archivada</string>
-    <string name="publish_new">Publicar una app</string>
-    <string name="publish_pick_icon">Elegir ícono</string>
-    <string name="publish_name">Nombre de la app</string>
-    <string name="publish_package">Identificador</string>
-    <string name="publish_package_help">Por ejemplo: com.empresa.app</string>
-    <string name="publish_link">Enlace de la prueba cerrada</string>
-    <string name="publish_link_help">Copialo de Play Console. Empieza con https://play.google.com/</string>
-    <string name="publish_description">Descripción e instrucciones</string>
-    <string name="publish_description_help">Contá qué hace tu app y qué tienen que probar los testers.</string>
-    <string name="publish_send">Enviar a revisión</string>
-    <string name="publish_error_icon_missing">Elegí el ícono de tu app.</string>
     <string name="publish_error_icon_unreadable">No pudimos leer esa imagen. Probá con otra.</string>
-    <string name="publish_error_name">Escribí el nombre de tu app.</string>
-    <string name="publish_error_package">Revisá el identificador. Tiene que ser como com.empresa.app.</string>
-    <string name="publish_error_link">El enlace no corresponde a ese identificador. Tiene que ser así:\nhttps://play.google.com/apps/testing/%1$s</string>
-    <string name="publish_error_description">Escribí la descripción y las instrucciones para los testers.</string>
-    <string name="publish_error_duplicate">Ya enviaste esta app. Buscala en Mis apps.</string>
-    <string name="publish_error_too_many">Tenés 5 apps en revisión. Esperá la respuesta antes de enviar otra.</string>
-    <string name="publish_error_generic">No pudimos enviar tu app. Revisá tu conexión y probá de nuevo.</string>
     <string name="my_tests">Mis pruebas</string>
     <string name="open_tests">Apps para probar</string>
     <string name="open_tests_empty">Por ahora no hay apps nuevas para probar. Volvé más tarde.</string>
@@ -88,7 +58,6 @@
     <string name="test_over">Terminaron los 14 días de esta prueba.</string>
     <string name="today_at">hoy a las %1$s</string>
     <string name="tomorrow_at">mañana a las %1$s</string>
-    <string name="publish_blocks_screenshots">Mi app no permite capturas de pantalla</string>
     <string name="evidence_count">Capturas enviadas: %1$d de 2</string>
     <string name="evidence_title">Hoy toca una captura</string>
     <string name="evidence_help">Sacá una captura de pantalla de la app que estás probando y subila. Tenés tiempo hasta %1$s. Que no muestre datos personales: la vemos solo vos y TestBridge.</string>
@@ -123,28 +92,10 @@
     <string name="feedback_sent">¡Gracias! Recibimos tu feedback.</string>
     <string name="feedback_error_short">Respondé las tres preguntas, con al menos 60 letras en total.</string>
     <string name="feedback_error_closed">Ahora no se puede enviar este feedback.</string>
-    <string name="app_feedback_open">Tocá para ver tus testers</string>
-    <string name="app_testers_title">Testers</string>
-    <string name="app_testers_empty">Todavía no hay testers en marcha.</string>
-    <string name="app_testers_failed">No pudimos cargar los testers. Revisá tu conexión y probá de nuevo.</string>
-    <string name="app_tester_number">Tester %1$d</string>
-    <string name="app_tester_progress">Días cumplidos: %1$d de 14 · Capturas: %2$d de 2</string>
-    <string name="review_pending">Terminada: falta tu revisión</string>
-    <string name="review_testbridge">La está revisando TestBridge</string>
-    <string name="review_help">Revisala antes del %1$s. Si no respondés, se aprueba sola.</string>
-    <string name="review_accept">Aceptar</string>
-    <string name="review_object">Objetar</string>
-    <string name="review_accept_title">¿Aceptar esta prueba?</string>
-    <string name="review_accept_help">Después no vas a poder objetarla.</string>
-    <string name="review_error_closed">Esta prueba ya no se puede revisar.</string>
     <string name="objection_title">Objeción</string>
     <string name="objection_meaningless">El feedback no tiene sentido</string>
     <string name="objection_not_used">No parece haber usado la app</string>
     <string name="objection_other">Otro motivo</string>
-    <string name="objection_help">Elegí un motivo y explicalo. El tester lo va a leer y puede responder. Que el feedback sea negativo no es un motivo válido.</string>
-    <string name="objection_details">Explicá el motivo</string>
-    <string name="objection_send">Enviar objeción</string>
-    <string name="objection_error_incomplete">Elegí un motivo y explicalo con al menos 20 letras.</string>
     <string name="objection_received">El desarrollador objetó esta prueba. TestBridge va a decidir después de leer a los dos.</string>
     <string name="objection_reply_title">Respuesta del tester</string>
     <string name="objection_reply_help">Podés responder una sola vez.</string>
@@ -167,5 +118,8 @@
         <item quantity="many">Te faltan %1$d pruebas aprobadas seguidas para ser %2$s.</item>
         <item quantity="other">Te faltan %1$d pruebas aprobadas seguidas para ser %2$s.</item>
     </plurals>
-    <string name="app_status_waiting">Aprobada: falta abrirla a los testers</string>
+    <string name="publish_on_web">¿Tenés una app para probar? Publicala en la web</string>
+    <string name="update_title">Hay una versión nueva</string>
+    <string name="update_help">Descargala de nuestra web e instalala encima de esta. No hace falta desinstalar.</string>
+    <string name="update_open">Ir a la web</string>
 </resources>

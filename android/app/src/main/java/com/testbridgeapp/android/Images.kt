@@ -19,17 +19,6 @@ private fun ContentResolver.decode(uri: Uri, minSide: Int): Bitmap? {
     return openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
 }
 
-/** Recorta al centro y deja la imagen de [size] x [size]. */
-fun ContentResolver.readSquare(uri: Uri, size: Int): Bitmap? = try {
-    decode(uri, size)?.let { image ->
-        val side = minOf(image.width, image.height)
-        Bitmap.createBitmap(image, (image.width - side) / 2, (image.height - side) / 2, side, side)
-            .scale(size, size)
-    }
-} catch (_: Exception) {
-    null
-}
-
 /** Conserva la imagen entera, con el lado menor de hasta [maxSide] y el mayor de hasta 4 veces eso. */
 fun ContentResolver.readWhole(uri: Uri, maxSide: Int): Bitmap? = try {
     decode(uri, maxSide)?.let { image ->

@@ -1,30 +1,14 @@
 package com.testbridgeapp.android
 
-import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-
-private enum class HomeSection(@param:StringRes val title: Int, @param:StringRes val description: Int) {
-    Test(R.string.home_test_title, R.string.home_test_description),
-    Publish(R.string.home_publish_title, R.string.home_publish_description),
-}
 
 /** Contenido para quien ya inicio sesion. */
 @Composable
@@ -50,31 +34,21 @@ fun SignedInContent(
             if (state.failed) ErrorText(stringResource(R.string.adult_failed))
         }
         is ProfileState.Ready -> {
-            var section by rememberSaveable { mutableStateOf<HomeSection?>(null) }
-            when (section) {
-                HomeSection.Test -> {
-                    TestsScreen(profileId = state.profileId, onBack = { section = null })
-                    return
+            TestsScreen(profileId = state.profileId) {
+                val context = LocalContext.current
+                TextButton(onClick = { context.openWeb(DEVELOPER_URL) }) {
+                    Text(stringResource(R.string.publish_on_web))
                 }
-                HomeSection.Publish -> {
-                    PublishScreen(profileId = state.profileId, onBack = { section = null })
-                    return
-                }
-                null -> Unit
+                AccountFooter(email, onSignOut)
             }
-            HomeSection.entries.forEach { option ->
-                Card(onClick = { section = option }, modifier = Modifier.fillMaxWidth()) {
-                    Column(
-                        modifier = Modifier.padding(20.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Text(stringResource(option.title), style = MaterialTheme.typography.titleLarge)
-                        Text(stringResource(option.description))
-                    }
-                }
-            }
+            return
         }
     }
+    AccountFooter(email, onSignOut)
+}
+
+@Composable
+private fun AccountFooter(email: String, onSignOut: () -> Unit) {
     Text(
         text = stringResource(R.string.signed_in_as, email),
         style = MaterialTheme.typography.bodySmall,

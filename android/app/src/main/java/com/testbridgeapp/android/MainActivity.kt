@@ -35,6 +35,7 @@ class MainActivity : ComponentActivity() {
 
     private val authViewModel: AuthViewModel by viewModels()
     private val profileViewModel: ProfileViewModel by viewModels()
+    private val updateViewModel: UpdateViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,8 +49,10 @@ class MainActivity : ComponentActivity() {
             ) {
                 val state by authViewModel.state.collectAsStateWithLifecycle()
                 val profile by profileViewModel.state.collectAsStateWithLifecycle()
+                val updateAvailable by updateViewModel.available.collectAsStateWithLifecycle()
                 AuthScreen(
                     state = state,
+                    updateAvailable = updateAvailable,
                     onSignIn = authViewModel::signIn,
                     onSignOut = authViewModel::signOut,
                 ) { email ->
@@ -65,6 +68,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        updateViewModel.check()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleLoginCallback(intent)
@@ -78,6 +86,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun AuthScreen(
     state: AuthState,
+    updateAvailable: Boolean,
     onSignIn: () -> Unit,
     onSignOut: () -> Unit,
     signedInContent: @Composable (email: String) -> Unit,
@@ -96,6 +105,7 @@ private fun AuthScreen(
                 text = stringResource(R.string.app_name),
                 style = MaterialTheme.typography.displaySmall,
             )
+            if (updateAvailable) UpdateCard()
             when (state) {
                 AuthState.NotConfigured -> Message(stringResource(R.string.sign_in_unavailable))
                 AuthState.Loading -> CircularProgressIndicator()

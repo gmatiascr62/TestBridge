@@ -14,8 +14,8 @@ android {
         applicationId = "com.testbridgeapp.android"
         minSdk = 26
         targetSdk = 36
-        versionCode = 13
-        versionName = "0.12.0"
+        versionCode = 14
+        versionName = "0.13.0"
 
         // Datos publicos: la proteccion de los datos depende de RLS en Supabase.
         buildConfigField("String", "SUPABASE_URL", "\"${providers.gradleProperty("supabaseUrl").get()}\"")
@@ -24,6 +24,19 @@ android {
             "SUPABASE_PUBLISHABLE_KEY",
             "\"${providers.gradleProperty("supabasePublishableKey").get()}\"",
         )
+    }
+
+    // La firma llega por variables de entorno, desde los secretos de GitHub.
+    val keystore = providers.environmentVariable("KEYSTORE_FILE").orNull
+    if (keystore != null) {
+        signingConfigs.create("fixed") {
+            storeFile = file(keystore)
+            storePassword = providers.environmentVariable("KEYSTORE_PASSWORD").get()
+            keyAlias = "testbridge"
+            // En PKCS12 la clave usa la misma contrasena que el archivo.
+            keyPassword = storePassword
+        }
+        buildTypes.getByName("release").signingConfig = signingConfigs.getByName("fixed")
     }
 
     buildFeatures {

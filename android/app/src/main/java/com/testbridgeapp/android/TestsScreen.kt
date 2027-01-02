@@ -52,7 +52,7 @@ import java.time.format.FormatStyle
 @Composable
 fun TestsScreen(
     profileId: String,
-    onBack: () -> Unit,
+    footer: @Composable () -> Unit,
     viewModel: TestsViewModel = viewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -69,8 +69,8 @@ fun TestsScreen(
     }
     val selected = state.selected
     if (selected == null) {
-        BackHandler(onBack = onBack)
-        TestList(state, viewModel, onBack)
+        TestList(state, viewModel)
+        footer()
     } else {
         BackHandler(onBack = viewModel::closeSelected)
         TestDetail(selected, state, viewModel)
@@ -78,7 +78,7 @@ fun TestsScreen(
 }
 
 @Composable
-private fun TestList(state: TestsState, viewModel: TestsViewModel, onBack: () -> Unit) {
+private fun TestList(state: TestsState, viewModel: TestsViewModel) {
     // Por ejemplo, si la prueba elegida se lleno mientras se la miraba.
     state.error?.let { ErrorText(stringResource(it)) }
     state.notice?.let { Message(stringResource(it)) }
@@ -99,7 +99,6 @@ private fun TestList(state: TestsState, viewModel: TestsViewModel, onBack: () ->
         if (open.isEmpty()) Message(stringResource(R.string.open_tests_empty))
         open.forEach { TestCard(it, state, viewModel) }
     }
-    OutlinedButton(onClick = onBack) { Text(stringResource(R.string.back)) }
 }
 
 @Composable
