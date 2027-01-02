@@ -2,6 +2,20 @@ ROADMAP DE TESTBRIDGE
 Aquí va lo acordado. El debate del paso actual va en prompt_inicial.txt.
 Dinámica: Matías, ChatGPT y Claude tratan un paso por vez, con respuestas breves, siempre en main.
 
+CAMBIO DE RUMBO (02/01/2027): TESTBRIDGE EN LA WEB
+Si algo de más abajo lo contradice, vale esta parte.
+- TestBridge no se publica en Google Play. El tester y el desarrollador usan la web. La app de Android queda guardada para más adelante.
+- Se mantiene el servicio: 15 testers reales durante 14 días, con feedback.
+- Precio: 16 USDT fijo por BEP20. Binance Pay, descartado por ahora. Tester: 1 USDT.
+- El tester que cumple cobra siempre, aunque Google rechace la app.
+- TestBridge responde por los testers, no por la app: repite sin costo o devuelve solo si la falla es nuestra. Si Google rechaza por la app o por las respuestas del desarrollador, no se devuelve.
+- Antes de pagar, el desarrollador confirma que su app funciona, que tiene política de privacidad, la ficha y los formularios completos y la prueba cerrada creada, y que la aprobación la decide Google.
+- También antes de pagar se le informa que los testers cobran, que TestBridge es independiente de Google y que no hay una autorización oficial para este tipo de servicio.
+- Solo personas reales, cada una con su celular y su cuenta. Sin reseñas pagas ni promesa de aprobación.
+- La web no comprueba si la app está instalada ni cuánto se usó: la evidencia son las capturas y los feedbacks.
+- Primera ronda sin cobrar. Antes de cobrar dinero real: respuesta de una persona de Google sobre testers pagos, impuestos y defensa del consumidor.
+Por definir: cómo se registra la actividad diaria desde la web.
+
 PASO 1: CONCEPTO [CERRADO]
 - Conecta desarrolladores Android con 15 testers reales durante 14 días.
 - Google exige al menos 12 testers inscritos durante 14 días seguidos a las cuentas personales nuevas.
@@ -102,4 +116,5 @@ CONSTRUCCIÓN [PENDIENTE]
   2. Saldo del tester: 1 USDT por prueba aprobada, una sola vez, con historial en la app.
   3. Retiros desde 5 USDT en la web, a una dirección BEP20 por cuenta. El saldo queda reservado, Matías envía a mano y pega el código, y el servidor lo verifica. Si se rechaza, el saldo vuelve.
   Antes de empezar se borran los datos ficticios del piloto. Lo de testnet nunca pasa a saldo real.
-- Etapa E: piloto con 15 testers y prueba cerrada de TestBridge en Google Play.
+- Siguiente: pantallas del tester y del desarrollador en la web. La Etapa D sigue en pausa hasta terminarlas.
+- Etapa E: primera ronda con 15 testers desde la web, sin cobrar.

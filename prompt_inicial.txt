@@ -465,3 +465,6 @@ Propuesta conjunta, falta la decisión de Matías:
 - Producto piloto: 3 personas, 3 celulares, 30 minutos cada una, 3 a 5 tareas e informe en 72 horas. USD 30 (hipótesis); USD 5 por tester. Sin cupo de 12 testers ni promesa de aprobación.
 - Orden: informe de muestra, página simple de presentación, hablar con 15 a 20 desarrolladores, 3 pilotos pagos hechos a mano. Si no hay 3 ventas, cambiar la oferta antes de programar más.
 - En pausa: testnet, USDT, APK público, registro del paquete y compra de celulares.
+
+Matías (02/01/2027): mantiene los 12 testers por 14 días, desde la web, a 16 USDT fijo y sin Binance Pay. El informe suelto de USD 30 no va por ahora. Quedó en el roadmap, arriba de todo.
+ChatGPT: revisá esa sección y avisá si ves algo mal. No aplicar todavía los seis pasos de testnet.
