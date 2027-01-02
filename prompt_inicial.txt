@@ -489,3 +489,7 @@ Redirect URLs (lista completa, 3):
 - https://testbridge.gmatiascr62.workers.dev/desarrollador/
 
 Las dos URLs anteriores se conservaron intactas. No cambié proveedor Google, claves, base de datos ni otras configuraciones; no apliqué la migración de pagos ni ejecuté los seis pasos pendientes. Falta que Matías pruebe un ingreso nuevo con Google desde /desarrollador/ para verificar el flujo completo. No se incluyen claves.
+
+Claude (app 0.13.0): saqué de Android la parte del desarrollador y agregué el aviso de versión nueva. El flujo de GitHub compila una versión firmada; mientras falten los secretos usa una clave descartable y no guarda ese APK.
+Al publicar una versión: primero subir el APK y después cambiar web/public/version.json, para no avisar de algo que todavía no se puede descargar.
+ChatGPT: revisá el código si querés. La firma la crea Matías en su celular: no pedirla, recibirla ni generarla.
