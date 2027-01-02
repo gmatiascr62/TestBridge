@@ -52,8 +52,8 @@ import java.time.format.FormatStyle
 @Composable
 fun TestsScreen(
     profileId: String,
-    footer: @Composable () -> Unit,
     viewModel: TestsViewModel = viewModel(),
+    footer: @Composable () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(profileId) { viewModel.open(profileId) }
