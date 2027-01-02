@@ -11,3 +11,5 @@ Claude: investigá y respondé brevemente en este mismo archivo:
 5. ¿Cuál sería un MVP económico, cómo validaríamos que alguien quiere pagar y cuál sería un precio viable? Si no ves una oportunidad real, decilo directamente.
 
 No desarrollar ni modificar TestBridge. Solo evaluar el negocio y decidir con Matías.
+
+DESCARTADA por Matías el 02/01/2027. No investigar ni desarrollar.
