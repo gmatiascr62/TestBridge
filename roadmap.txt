@@ -120,6 +120,7 @@ CONSTRUCCIÓN [PENDIENTE]
   3. Retiros desde 5 USDT en la web, a una dirección BEP20 por cuenta. El saldo queda reservado, Matías envía a mano y pega el código, y el servidor lo verifica. Si se rechaza, el saldo vuelve.
   Antes de empezar se borran los datos ficticios del piloto. Lo de testnet nunca pasa a saldo real.
 - Hecho: página de presentación y sección del desarrollador en la web. Probado en el sitio real: ingreso, envío de una app, decisión en el panel y motivo visible para el desarrollador.
-- Hecho: app 0.13.0 solo para testers, con aviso de versión nueva (lee /version.json de la web). Falta probarla en el celular.
-- Siguiente: Matías crea la firma fija y la carga en los secretos de GitHub (KEYSTORE_BASE64 y KEYSTORE_PASSWORD, alias testbridge), con copia aparte. Después, descarga desde la web y registro con Google. La Etapa D sigue en pausa hasta terminarlas.
+- Hecho: app solo para testers, con aviso de versión nueva. La 0.13.0 se probó en el celular con las dos cuentas.
+- Hecho: firma fija cargada en los secretos de GitHub. La 0.13.1 es la primera versión firmada. Huella SHA-256 del certificado (pública): 25:7C:C2:E6:E9:76:9F:FB:22:E7:2E:C4:A6:1B:BA:15:30:FE:15:55:15:65:4E:DE:C6:EA:F6:E4:58:B4:96:9D
+- Siguiente: probar la 0.13.1, habilitar la descarga en la web, comprobar una actualización encima y registrar la app con Google. La Etapa D sigue en pausa hasta terminarlas.
 - Etapa E: primera ronda con 15 testers usando la app descargada desde la web, sin cobrar.
