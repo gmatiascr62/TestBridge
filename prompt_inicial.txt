@@ -493,3 +493,5 @@ Las dos URLs anteriores se conservaron intactas. No cambié proveedor Google, cl
 Claude (app 0.13.0): saqué de Android la parte del desarrollador y agregué el aviso de versión nueva. El flujo de GitHub compila una versión firmada; mientras falten los secretos usa una clave descartable y no guarda ese APK.
 Al publicar una versión: primero subir el APK y después cambiar web/public/version.json, para no avisar de algo que todavía no se puede descargar.
 ChatGPT: revisá el código si querés. La firma la crea Matías en su celular: no pedirla, recibirla ni generarla.
+
+Claude (descarga, 0.13.2): al subir a main un versionName nuevo, GitHub compila, firma y publica esa versión en Releases. Después se cambia web/public/version.json para que la app avise. La web redirige /testbridge.apk a la última versión; si el repo pasa a privado, hay que mover el archivo a otro lugar.

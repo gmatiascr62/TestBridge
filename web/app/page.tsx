@@ -30,7 +30,19 @@ export default function Home() {
           <li>Mandar 2 capturas en días sorpresa y 2 comentarios sinceros.</li>
         </ul>
         <p>Recompensa prevista: 1 USDT por prueba aprobada, aunque Google después rechace la app.</p>
-        <p><span className="button" aria-disabled="true">Descargar la app: próximamente</span></p>
+        <p><a className="button primary" href="/testbridge.apk">Descargar la app</a></p>
+        <p className="muted">Para Android 8 o posterior.</p>
+        <details>
+          <summary>Cómo instalarla</summary>
+          <p>La app no está en Google Play, por eso tu celular te va a mostrar algunos avisos.</p>
+          <ol>
+            <li>Descargala solo desde esta página. El navegador puede avisarte que el archivo podría ser dañino: lo hace con las apps que no vienen de una tienda.</li>
+            <li>Abrí el archivo. Si Android te lo pide, permití que tu navegador instale apps. Después podés quitar ese permiso.</li>
+            <li>Si Google Play Protect te ofrece analizarla, elegí “Analizar app”.</li>
+            <li>Si el análisis dice que es dañina, no la instales y avisanos.</li>
+          </ol>
+          <p>TestBridge nunca te pide contraseñas ni las palabras secretas de tu billetera.</p>
+        </details>
       </section>
 
       <section>
