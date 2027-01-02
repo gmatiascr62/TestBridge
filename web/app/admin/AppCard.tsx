@@ -1,7 +1,9 @@
 "use client";
 
+import { formatDate, type Urls } from "../../lib/shared";
 import { supabase } from "../../lib/supabase";
-import { formatDate, type PendingApp, type Urls } from "./data";
+import { Icon } from "../Icon";
+import type { PendingApp } from "./data";
 import { Decision } from "./Decision";
 
 interface Props {
@@ -30,7 +32,7 @@ export function AppCard({ app, urls, onDecided, onReload }: Props) {
       {app.opt_in_url && (
         <p><a href={app.opt_in_url} target="_blank" rel="noopener noreferrer">Abrir el enlace de la prueba</a></p>
       )}
-      <p className="muted">Al aprobarla, el desarrollador puede pagar. La prueba se abre a los testers cuando se confirma el pago.</p>
+      <p className="muted">Mientras los pagos estén en pausa, al aprobarla se abre enseguida a los testers.</p>
       <Decision
         reasonAlways={false}
         reasonHelp="Solo hace falta para rechazar. Lo lee el desarrollador."
@@ -46,8 +48,4 @@ export function AppCard({ app, urls, onDecided, onReload }: Props) {
       />
     </article>
   );
-}
-
-export function Icon({ url }: { url?: string }) {
-  return url ? <img className="icon" src={url} alt="" /> : <div className="icon" />;
 }

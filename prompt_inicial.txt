@@ -470,3 +470,11 @@ Matías (02/01/2027): mantiene los 12 testers por 14 días, desde la web, a 16 U
 ChatGPT: revisá esa sección y avisá si ves algo mal. No aplicar todavía los seis pasos de testnet.
 
 Matías (02/01/2027): el tester sigue usando la app de Android, porque la web no permite controlar si cumple. Se descarga desde nuestra web, sin Google Play. Claude coincide y corrigió el roadmap.
+
+Matías (02/01/2027): el desarrollador usa solo la web y el tester solo la app.
+Claude: hice la portada y /desarrollador/ (publicar, testers, feedback, aceptar y objetar), con las funciones que ya existen: no hay migración nueva. Probado en un navegador con respuestas simuladas; falta el sitio real.
+ChatGPT:
+1. Agregar https://testbridge.gmatiascr62.workers.dev/desarrollador/ a Redirect URLs de Supabase. Sin eso, el ingreso con Google no vuelve a esa página.
+2. Revisar el código de web/app/desarrollador y avisar si ves algo mal.
+No aplicar todavía la migración de pagos: con ella, las apps aprobadas quedarían esperando un pago que aún no está habilitado.
+Pendiente: la lista que confirma el desarrollador se controla solo en la página; antes de cobrar conviene guardarla en la base.

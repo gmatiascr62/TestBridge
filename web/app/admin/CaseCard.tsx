@@ -1,8 +1,9 @@
 "use client";
 
+import { formatDate, type Urls } from "../../lib/shared";
 import { supabase } from "../../lib/supabase";
-import { Icon } from "./AppCard";
-import { formatDate, type TestCase, type Urls } from "./data";
+import { Icon } from "../Icon";
+import type { TestCase } from "./data";
 import { Decision } from "./Decision";
 
 const REASONS: Record<string, string> = {

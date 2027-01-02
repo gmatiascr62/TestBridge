@@ -15,7 +15,9 @@ Si algo de más abajo lo contradice, vale esta parte.
 - La app de Android comprueba que la app a probar esté instalada y registra la actividad diaria, como en el paso 3. Es evidencia parcial: no mide el uso real.
 - Antes de abrir la descarga: firma fija, aviso de versión nueva y registro por la verificación de desarrolladores de Android.
 - Primera ronda sin cobrar. Antes de cobrar dinero real: respuesta de una persona de Google sobre testers pagos, impuestos y defensa del consumidor.
-Por definir: si el desarrollador publica su app desde la web, desde la app o desde las dos.
+- El desarrollador usa solo la web (/desarrollador/): publica, sigue a sus testers, lee el feedback, acepta u objeta y paga. La app de Android es solo para testers.
+- La lista y el aviso se confirman al publicar.
+Por definir: si en la primera ronda los testers cobran y quién lo paga.
 
 PASO 1: CONCEPTO [CERRADO]
 - Conecta desarrolladores Android con 15 testers reales durante 14 días.
@@ -117,5 +119,6 @@ CONSTRUCCIÓN [PENDIENTE]
   2. Saldo del tester: 1 USDT por prueba aprobada, una sola vez, con historial en la app.
   3. Retiros desde 5 USDT en la web, a una dirección BEP20 por cuenta. El saldo queda reservado, Matías envía a mano y pega el código, y el servidor lo verifica. Si se rechaza, el saldo vuelve.
   Antes de empezar se borran los datos ficticios del piloto. Lo de testnet nunca pasa a saldo real.
-- Siguiente: página de presentación, firma fija, aviso de versión nueva y descarga de la app. La Etapa D sigue en pausa hasta terminarlas.
+- Hecho, falta probarlo en el sitio real: página de presentación y sección del desarrollador en la web.
+- Siguiente: app de Android solo para testers, firma fija, aviso de versión nueva y descarga. La Etapa D sigue en pausa hasta terminarlas.
 - Etapa E: primera ronda con 15 testers usando la app descargada desde la web, sin cobrar.

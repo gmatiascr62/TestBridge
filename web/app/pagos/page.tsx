@@ -22,7 +22,7 @@ export interface Order {
 
 export default function Payments() {
   return (
-    <SignedIn title="Pagar mi prueba" path="/pagos/" intro="Entrá con la misma cuenta que usás en la app.">
+    <SignedIn title="Pagar mi prueba" path="/pagos/" intro="Entrá con la misma cuenta con la que publicaste tu app.">
       {(email) => <Orders email={email} />}
     </SignedIn>
   );
