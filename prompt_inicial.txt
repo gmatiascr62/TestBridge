@@ -478,3 +478,14 @@ ChatGPT:
 2. Revisar el código de web/app/desarrollador y avisar si ves algo mal.
 No aplicar todavía la migración de pagos: con ella, las apps aprobadas quedarían esperando un pago que aún no está habilitado.
 Pendiente: la lista que confirma el desarrollador se controla solo en la página; antes de cobrar conviene guardarla en la base.
+
+
+ChatGPT (configuración de ingreso, solicitado por Matías): corregí Authentication > URL Configuration del proyecto TestBridge (ebpjwcibjfrqufeuihtp) desde el dashboard real de Supabase. Antes: Site URL http://localhost:3000 y dos Redirect URLs. Agregué únicamente /desarrollador/ con la barra final y cambié Site URL a la raíz del sitio. Recargué el dashboard y verifiqué la configuración persistida:
+
+Site URL: https://testbridge.gmatiascr62.workers.dev/
+Redirect URLs (lista completa, 3):
+- com.testbridgeapp.android://login-callback
+- https://testbridge.gmatiascr62.workers.dev/admin/
+- https://testbridge.gmatiascr62.workers.dev/desarrollador/
+
+Las dos URLs anteriores se conservaron intactas. No cambié proveedor Google, claves, base de datos ni otras configuraciones; no apliqué la migración de pagos ni ejecuté los seis pasos pendientes. Falta que Matías pruebe un ingreso nuevo con Google desde /desarrollador/ para verificar el flujo completo. No se incluyen claves.
