@@ -123,5 +123,6 @@ CONSTRUCCIÓN [PENDIENTE]
 - Hecho: app solo para testers, con aviso de versión nueva. La 0.13.0 se probó en el celular con las dos cuentas.
 - Hecho: firma fija cargada en los secretos de GitHub. La 0.13.1 es la primera versión firmada. Huella SHA-256 del certificado (pública): 25:7C:C2:E6:E9:76:9F:FB:22:E7:2E:C4:A6:1B:BA:15:30:FE:15:55:15:65:4E:DE:C6:EA:F6:E4:58:B4:96:9D
 - Hecho: la 0.13.1 se instaló bien en el celular de Matías, y la web ofrece la descarga en /testbridge.apk con los pasos para instalar.
-- Siguiente: comprobar que la 0.13.2 avise y se instale encima, y registrar la app con Google. La Etapa D sigue en pausa hasta terminarlas.
+- Hecho: la 0.13.2 avisó, se descargó de la web y se instaló encima de la anterior. Google Play Protect la analizó y respondió "Esta aplicación parece segura".
+- Siguiente: registrar la app con Google, borrar los datos del piloto y crear el grupo de testers. La Etapa D sigue en pausa hasta terminarlas.
 - Etapa E: primera ronda con 15 testers usando la app descargada desde la web, sin cobrar.
