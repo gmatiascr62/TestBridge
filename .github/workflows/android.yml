@@ -19,6 +19,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      signed: ${{ steps.signed.outcome }}
     defaults:
       run:
         working-directory: android
@@ -62,9 +64,38 @@ jobs:
           "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "$apk"
           if [ -n "$KEYSTORE_BASE64" ]; then mv "$apk" testbridge.apk; fi
       - name: Guardar APK firmado
+        id: signed
         if: hashFiles('android/testbridge.apk') != ''
         uses: actions/upload-artifact@v7
         with:
           archive: false
           path: android/testbridge.apk
           retention-days: 90
+
+  # Publica cada version una sola vez: la web descarga siempre la ultima.
+  publish:
+    needs: build
+    if: github.event_name == 'push' && needs.build.outputs.signed == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: testbridge.apk
+          path: apk
+      - name: Publicar la version
+        run: |
+          version="$(sed -nE 's/.*versionName = "([^"]+)".*/\1/p' android/app/build.gradle.kts)"
+          test -n "$version"
+          test -f apk/testbridge.apk
+          if gh release view "v$version" > /dev/null 2>&1; then
+            echo "::notice::La version $version ya estaba publicada."
+            exit 0
+          fi
+          gh release create "v$version" apk/testbridge.apk --target "$GITHUB_SHA" \
+            --title "TestBridge $version" --notes "App de Android para testers."
