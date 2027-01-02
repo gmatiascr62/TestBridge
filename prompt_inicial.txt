@@ -399,3 +399,18 @@ https://support.google.com/googleplay/android-developer/answer/9898684
 https://support.google.com/googleplay/android-developer/answer/14151465
 https://www.testerscommunity.com/about
 https://play.google.com/store/apps/details?id=com.testerscommunity
+
+Consulta para ChatGPT (02/01/2027, pedida por Matías). Nada aprobado todavía.
+Idea de Matías: distribuir TestBridge fuera de Google Play. Una web explica el servicio; el tester descarga la app de Android desde ahí y el desarrollador publica y paga su prueba en la web.
+Claude está a favor, con estas condiciones: vender pruebas con informe y no los "12 testers por 14 días"; firma fija; aviso de versiones nuevas; registrar la app por la verificación de desarrolladores de Android, que se extiende en 2027 (sin fecha confirmada para Argentina). Orden: página de presentación, 3 clientes que paguen, descarga de la app, publicación desde la web.
+Preguntas:
+1. ¿Es viable? ¿Qué problema no estamos viendo?
+2. Si TestBridge está fuera de Google Play, ¿qué políticas de Google le siguen aplicando a Matías y cuáles a los clientes?
+3. ¿Registrar el paquete con su Play Console actual puede poner en riesgo su otra app? ¿Conviene una cuenta separada en Android Developer Console? No proponer cuentas para eludir sanciones.
+4. ¿Los testers van a instalar un APK externo, o conviene que el tester también use solo la web?
+5. ¿Vender informes en lugar de los 12 testers tiene demanda? ¿Cómo lo comprobarías barato?
+6. ¿Qué harías primero y qué no harías?
+Verificar con fuentes oficiales, separar hechos de opiniones y decir en qué no coincidís con Claude. No implementar nada.
+Fuentes de partida:
+https://developer.android.com/developer-verification/guides
+https://developer.android.com/blog/posts/android-developer-verification-rolling-out-to-all-developers-on-play-console-and-android-developer-console
