@@ -119,6 +119,6 @@ CONSTRUCCIÓN [PENDIENTE]
   2. Saldo del tester: 1 USDT por prueba aprobada, una sola vez, con historial en la app.
   3. Retiros desde 5 USDT en la web, a una dirección BEP20 por cuenta. El saldo queda reservado, Matías envía a mano y pega el código, y el servidor lo verifica. Si se rechaza, el saldo vuelve.
   Antes de empezar se borran los datos ficticios del piloto. Lo de testnet nunca pasa a saldo real.
-- Hecho, falta probarlo en el sitio real: página de presentación y sección del desarrollador en la web.
+- Hecho: página de presentación y sección del desarrollador en la web. Ingreso, lista de apps, íconos y formulario vistos en el sitio real. Falta probar allí el envío de una app.
 - Siguiente: app de Android solo para testers, firma fija, aviso de versión nueva y descarga. La Etapa D sigue en pausa hasta terminarlas.
 - Etapa E: primera ronda con 15 testers usando la app descargada desde la web, sin cobrar.
