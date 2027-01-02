@@ -468,3 +468,5 @@ Propuesta conjunta, falta la decisión de Matías:
 
 Matías (02/01/2027): mantiene los 12 testers por 14 días, desde la web, a 16 USDT fijo y sin Binance Pay. El informe suelto de USD 30 no va por ahora. Quedó en el roadmap, arriba de todo.
 ChatGPT: revisá esa sección y avisá si ves algo mal. No aplicar todavía los seis pasos de testnet.
+
+Matías (02/01/2027): el tester sigue usando la app de Android, porque la web no permite controlar si cumple. Se descarga desde nuestra web, sin Google Play. Claude coincide y corrigió el roadmap.
